@@ -124,11 +124,11 @@
     <!-- Image Preview & Highlight Canvas -->
     <section id="previewSection" class="hidden soft-card rounded-3xl p-3.5 space-y-2.5">
       <div class="flex items-center justify-between px-0.5">
-        <span id="highlightStatusLabel" class="text-[11px] font-medium text-slate-500">จิ้มรายการเมนูด้านล่างเพื่อเด้งไฮไลท์บนรูป</span>
+        <span id="highlightStatusLabel" class="text-[11px] font-medium text-slate-500">จิ้มเมนูบนรูปเพื่อไปดูการ์ด หรือจิ้มการ์ดเพื่อไฮไลท์รูป</span>
         <button id="clearHighlightBtn" onclick="clearHighlight()" class="hidden text-[11px] font-semibold text-rose-600 hover:text-rose-700">ล้างไฮไลท์</button>
       </div>
       <div class="relative rounded-2xl overflow-hidden bg-slate-950 max-h-64 flex items-center justify-center ring-1 ring-slate-900/10">
-        <canvas id="highlightCanvas" class="max-h-64 w-auto max-w-full object-contain"></canvas>
+        <canvas id="highlightCanvas" onclick="handleCanvasClick(event)" class="max-h-64 w-auto max-w-full object-contain cursor-pointer"></canvas>
         <div id="loadingOverlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center text-white p-4 text-center">
           <div class="w-9 h-9 border-[3px] border-emerald-400 border-t-transparent rounded-full animate-spin mb-2.5"></div>
           <p class="text-sm font-medium">กำลังอ่านป้ายราคา / เมนู...</p>
@@ -476,7 +476,7 @@
         statusLabel.textContent = labelText ? `ไฮไลท์ตำแหน่ง: ${labelText}` : 'แสดงกรอบไฮไลท์บนรูปแล้ว';
       } else {
         clearBtn.classList.add('hidden');
-        statusLabel.textContent = sourceImageObj ? 'จิ้มรายการเมนูด้านล่างเพื่อเด้งไฮไลท์บนรูป' : '';
+        statusLabel.textContent = sourceImageObj ? 'จิ้มเมนูบนรูปเพื่อไปดูการ์ด หรือจิ้มการ์ดเพื่อไฮไลท์รูป' : '';
       }
     }
 
@@ -495,6 +495,47 @@
       previewSec.classList.remove('hidden');
       drawCanvasWithHighlight(activeHighlightBox, item.name_th || item.original_name || '');
       previewSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function handleCanvasClick(event) {
+      if (!currentAnalysis || !Array.isArray(currentAnalysis.menu_items) || !sourceImageObj) return;
+      const canvas = document.getElementById('highlightCanvas');
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const normX = ((event.clientX - rect.left) / rect.width) * 1000;
+      const normY = ((event.clientY - rect.top) / rect.height) * 1000;
+
+      let matchedIndex = -1;
+      let bestArea = Infinity;
+
+      currentAnalysis.menu_items.forEach((m, idx) => {
+        if (!Array.isArray(m.box_2d) || m.box_2d.length !== 4) return;
+        const [ymin, xmin, ymax, xmax] = m.box_2d.map(Number);
+        const pad = 25;
+        if (normX >= xmin - pad && normX <= xmax + pad && normY >= ymin - pad && normY <= ymax + pad) {
+          const area = Math.max(1, (xmax - xmin) * (ymax - ymin));
+          if (area < bestArea) {
+            bestArea = area;
+            matchedIndex = idx;
+          }
+        }
+      });
+
+      if (matchedIndex === -1) return;
+
+      const item = currentAnalysis.menu_items[matchedIndex];
+      activeHighlightBox = item.box_2d || null;
+      drawCanvasWithHighlight(activeHighlightBox, item.name_th || item.original_name || '');
+
+      const cardEl = document.getElementById(`menu-card-${matchedIndex}`);
+      if (cardEl) {
+        cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        cardEl.classList.add('ring-2', 'ring-sky-500', 'bg-sky-50/90');
+        setTimeout(() => {
+          cardEl.classList.remove('ring-2', 'ring-sky-500', 'bg-sky-50/90');
+        }, 1800);
+      }
     }
 
     function clearHighlight() {
@@ -704,7 +745,7 @@
         : 'bg-emerald-100 text-emerald-800';
 
       return `
-        <div onclick="highlightMenuItem(${originalIndex})" class="p-3.5 rounded-2xl bg-white hover:bg-sky-50/60 active:scale-[0.99] transition-all border border-slate-200/80 shadow-2xs cursor-pointer space-y-1">
+        <div id="menu-card-${originalIndex}" onclick="highlightMenuItem(${originalIndex})" class="p-3.5 rounded-2xl bg-white hover:bg-sky-50/60 active:scale-[0.99] transition-all border border-slate-200/80 shadow-2xs cursor-pointer space-y-1">
           <div class="flex items-start justify-between gap-2.5">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap mb-1">
