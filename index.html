@@ -3,128 +3,134 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>SnapPrice TH — ถ่ายป้ายราคา เทียบราคาไทย</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Prompt', sans-serif;
-      background-color: #f8fafc;
+      background: radial-gradient(circle at top, #eef2ff 0%, #f8fafc 42%, #f1f5f9 100%);
+      min-height: 100vh;
       -webkit-tap-highlight-color: transparent;
     }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
+    .num-font {
+      font-family: 'Plus Jakarta Sans', 'Prompt', sans-serif;
+      font-variant-numeric: tabular-nums;
     }
-    /* Custom Toggle Switch */
-    .toggle-checkbox:checked {
-      right: 0;
-      border-color: #10b981;
-    }
-    .toggle-checkbox:checked + .toggle-label {
-      background-color: #10b981;
+    .soft-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
     }
   </style>
 </head>
-<body class="text-slate-800 pb-24">
+<body class="text-slate-800 pb-28">
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 py-3.5 shadow-md flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-bold text-lg shadow-inner">
-        ฿
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md text-white px-4 py-3.5 border-b border-white/10">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg shadow-emerald-500/20">
+          ฿
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-[15px] tracking-tight">SnapPrice TH</h1>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-emerald-300 font-medium">Scan &amp; Menu</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5" id="headerRateInfo">กำลังโหลดเรตค่าเงิน...</p>
+        </div>
       </div>
-      <div>
-        <h1 class="font-bold text-base leading-tight tracking-wide">SnapPrice TH</h1>
-        <p class="text-[11px] text-slate-400" id="headerRateInfo">กำลังโหลดเรตค่าเงิน...</p>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="openHistoryModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 transition flex items-center justify-center text-slate-200" title="ประวัติการสแกน">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </button>
+        <button onclick="openSettingsModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 transition flex items-center justify-center text-slate-200 relative" title="ตั้งค่า">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span id="apiKeyDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-400 ring-2 ring-slate-950"></span>
+        </button>
       </div>
-    </div>
-    <div class="flex items-center gap-2">
-      <button onclick="openHistoryModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 relative" title="ประวัติการสแกน">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      </button>
-      <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 relative" title="ตั้งค่า">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-        <span id="apiKeyDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
-      </button>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
+  <main class="max-w-md mx-auto px-4 pt-4 space-y-3.5">
 
-    <!-- API Key Alert Banner (Shown if missing) -->
-    <div id="noKeyBanner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-3">
-      <span class="text-amber-500 text-lg mt-0.5">⚠️</span>
-      <div class="flex-1 text-xs text-amber-900">
-        <p class="font-semibold">ยังไม่ได้ใส่ API Key / Token</p>
-        <p class="text-amber-700 mt-0.5">กดปุ่มตั้งค่ามุมขวาบนเพื่อใส่คีย์ หรือกด "ลองใช้ข้อมูลตัวอย่าง" ด้านล่างก่อนได้ครับ</p>
+    <!-- API Key Alert Banner -->
+    <div id="noKeyBanner" onclick="openSettingsModal()" class="hidden soft-card !bg-amber-50/95 !border-amber-200/90 rounded-2xl p-3.5 flex items-center gap-3 cursor-pointer active:scale-[0.99] transition">
+      <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 font-bold">!</div>
+      <div class="flex-1 text-xs">
+        <p class="font-semibold text-amber-950">ยังไม่ได้ตั้งค่า API Key</p>
+        <p class="text-amber-700/90 text-[11px] mt-0.5">แตะที่นี่เพื่อใส่คีย์ หรือกด "ข้อมูลตัวอย่าง" เพื่อลองดูผลลัพธ์</p>
       </div>
+      <span class="text-amber-500 text-sm">›</span>
     </div>
 
-    <!-- Action Buttons Card -->
-    <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+    <!-- Primary Camera & Actions Card -->
+    <section class="soft-card rounded-3xl p-4 space-y-2.5">
       <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)" />
       <input type="file" id="galleryInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
 
-      <button onclick="document.getElementById('cameraInput').click()" class="w-full py-4 px-5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] transition text-white rounded-2xl font-semibold text-base shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-3">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <button onclick="document.getElementById('cameraInput').click()" class="w-full py-4 px-5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] transition-all text-white rounded-2xl font-semibold text-[15px] shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2.5">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
-        เปิดกล้องถ่ายป้ายราคา / เมนู
+        ถ่ายป้ายราคา / เมนูอาหาร
       </button>
 
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="document.getElementById('galleryInput').click()" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] transition text-slate-700 rounded-xl font-medium text-xs flex items-center justify-center gap-1.5">
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="document.getElementById('galleryInput').click()" class="py-2.5 px-3 bg-slate-100/90 hover:bg-slate-200/80 active:scale-[0.99] transition text-slate-700 rounded-xl font-medium text-xs flex items-center justify-center gap-1.5">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
           เลือกรูปจากอัลบั้ม
         </button>
-        <button onclick="loadDemoData()" class="py-2.5 px-3 bg-indigo-50 hover:bg-indigo-100 active:scale-[0.99] transition text-indigo-700 rounded-xl font-medium text-xs flex items-center justify-center gap-1.5">
-          <span>✨</span> ลองใช้ข้อมูลตัวอย่าง
+        <button onclick="loadDemoData()" class="py-2.5 px-3 bg-indigo-50/90 hover:bg-indigo-100 active:scale-[0.99] transition text-indigo-700 rounded-xl font-medium text-xs flex items-center justify-center gap-1.5">
+          <span>✨</span> ข้อมูลตัวอย่าง
         </button>
       </div>
-    </section>
 
-    <!-- Quick Modifiers (FX Fee & Tax Refund) -->
-    <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 grid grid-cols-2 gap-3">
-      <label class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl cursor-pointer">
-        <div>
-          <span class="block text-xs font-semibold text-slate-700">ค่ารูดบัตร (FX)</span>
-          <span class="text-[11px] text-slate-400" id="fxLabel">+2.5%</span>
-        </div>
-        <input type="checkbox" id="toggleFx" class="w-4 h-4 accent-emerald-600 rounded" onchange="recalculateCurrent()" />
-      </label>
+      <!-- Compact Modifiers Row -->
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <label class="flex items-center justify-between bg-slate-50 hover:bg-slate-100/70 transition px-3 py-2 rounded-xl border border-slate-200/70 cursor-pointer">
+          <div class="leading-tight">
+            <span class="block text-[11px] font-semibold text-slate-700">ค่ารูดบัตร FX</span>
+            <span class="text-[10px] text-slate-400 num-font" id="fxLabel">+2.5%</span>
+          </div>
+          <input type="checkbox" id="toggleFx" class="w-4 h-4 accent-emerald-600 rounded" onchange="recalculateCurrent()" />
+        </label>
 
-      <label class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl cursor-pointer">
-        <div>
-          <span class="block text-xs font-semibold text-slate-700">Tax Refund</span>
-          <span class="text-[11px] text-slate-400" id="taxLabel">-8%</span>
-        </div>
-        <input type="checkbox" id="toggleTax" class="w-4 h-4 accent-emerald-600 rounded" onchange="recalculateCurrent()" />
-      </label>
+        <label class="flex items-center justify-between bg-slate-50 hover:bg-slate-100/70 transition px-3 py-2 rounded-xl border border-slate-200/70 cursor-pointer">
+          <div class="leading-tight">
+            <span class="block text-[11px] font-semibold text-slate-700">Tax Refund</span>
+            <span class="text-[10px] text-slate-400 num-font" id="taxLabel">-8%</span>
+          </div>
+          <input type="checkbox" id="toggleTax" class="w-4 h-4 accent-emerald-600 rounded" onchange="recalculateCurrent()" />
+        </label>
+      </div>
     </section>
 
     <!-- Image Preview & Highlight Canvas -->
-    <section id="previewSection" class="hidden bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2.5">
-      <div class="flex items-center justify-between">
+    <section id="previewSection" class="hidden soft-card rounded-3xl p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between px-0.5">
         <span id="highlightStatusLabel" class="text-[11px] font-medium text-slate-500">จิ้มรายการเมนูด้านล่างเพื่อเด้งไฮไลท์บนรูป</span>
-        <button id="clearHighlightBtn" onclick="clearHighlight()" class="hidden text-[11px] font-semibold text-rose-600 hover:underline">ล้างไฮไลท์</button>
+        <button id="clearHighlightBtn" onclick="clearHighlight()" class="hidden text-[11px] font-semibold text-rose-600 hover:text-rose-700">ล้างไฮไลท์</button>
       </div>
-      <div class="relative rounded-2xl overflow-hidden bg-slate-900 max-h-64 flex items-center justify-center">
+      <div class="relative rounded-2xl overflow-hidden bg-slate-950 max-h-64 flex items-center justify-center ring-1 ring-slate-900/10">
         <canvas id="highlightCanvas" class="max-h-64 w-auto max-w-full object-contain"></canvas>
-        <div id="loadingOverlay" class="hidden absolute inset-0 bg-slate-900/75 backdrop-blur-sm flex flex-col items-center justify-center text-white p-4 text-center">
-          <div class="w-9 h-9 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin mb-2.5"></div>
+        <div id="loadingOverlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center text-white p-4 text-center">
+          <div class="w-9 h-9 border-[3px] border-emerald-400 border-t-transparent rounded-full animate-spin mb-2.5"></div>
           <p class="text-sm font-medium">กำลังอ่านป้ายราคา / เมนู...</p>
           <p class="text-[11px] text-slate-300 mt-1" id="loadingSubtext">ย่อขนาดรูปแล้ว ส่งวิเคราะห์ด้วย AI</p>
         </div>
@@ -132,85 +138,82 @@
     </section>
 
     <!-- Error Message Box -->
-    <div id="errorBox" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 text-xs space-y-1">
+    <div id="errorBox" class="hidden soft-card !bg-rose-50/95 !border-rose-200 text-rose-800 rounded-2xl p-4 text-xs space-y-1">
       <p class="font-bold text-sm">เกิดข้อผิดพลาด</p>
-      <p id="errorText" class="whitespace-pre-line"></p>
+      <p id="errorText" class="whitespace-pre-line leading-relaxed"></p>
     </div>
 
     <!-- Analysis Result Card -->
-    <section id="resultSection" class="hidden bg-white rounded-3xl p-5 shadow-md border border-slate-100 space-y-4">
+    <section id="resultSection" class="hidden soft-card rounded-3xl p-5 space-y-4">
       <!-- Badge & Title -->
       <div class="space-y-1.5">
         <div class="flex items-center justify-between gap-2">
-          <span id="verdictBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+          <span id="verdictBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
             คุ้มค่าน่าซื้อ
           </span>
-          <span id="currencyBadge" class="text-xs font-mono font-semibold text-slate-400">JPY</span>
+          <span id="currencyBadge" class="text-xs num-font font-bold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600">JPY</span>
         </div>
-        <h2 id="resProductName" class="text-lg font-bold text-slate-900 leading-snug">-</h2>
+        <h2 id="resProductName" class="text-[17px] font-bold text-slate-900 leading-snug">-</h2>
         <p id="resPriceNote" class="text-xs text-slate-500">-</p>
       </div>
 
       <!-- Translated Label Summary Box -->
-      <div id="translationBox" class="bg-sky-50/80 rounded-2xl p-3.5 border border-sky-200/70 space-y-1">
-        <p class="text-[11px] font-semibold text-sky-800">แปล/สรุปข้อความบนป้ายหรือเมนู (ไทย)</p>
+      <div id="translationBox" class="bg-sky-50/75 rounded-2xl p-3.5 border border-sky-200/70 space-y-1">
+        <p class="text-[11px] font-semibold text-sky-900">แปล / สรุปข้อความสำคัญ (ภาษาไทย)</p>
         <p id="resTranslatedText" class="text-xs text-slate-700 leading-relaxed">-</p>
       </div>
 
-      <!-- Menu Mode View (Shown when is_restaurant_menu === true) -->
-      <div id="menuModeContainer" class="hidden space-y-2.5">
-        <div class="flex items-center justify-between">
-          <p class="text-xs font-semibold text-slate-700">รายการเมนูแยกตามประเภท (จิ้มเพื่อไฮไลท์บนรูป)</p>
-          <span id="menuRateNote" class="text-[10px] text-slate-400">-</span>
+      <!-- Menu Mode View -->
+      <div id="menuModeContainer" class="hidden space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-semibold text-slate-700">รายการเมนู (จิ้มเพื่อไฮไลท์บนรูป)</p>
+          <span id="menuRateNote" class="text-[10px] num-font text-slate-400">-</span>
         </div>
         <div id="menuItemsList" class="space-y-2.5"></div>
       </div>
 
-      <!-- Product Mode View (Shown when is_restaurant_menu === false) -->
-      <div id="productModeContainer" class="space-y-4">
-        <!-- Price Conversion Box -->
-        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-3">
-          <div class="flex items-baseline justify-between border-b border-slate-800 pb-2.5">
+      <!-- Product Mode View -->
+      <div id="productModeContainer" class="space-y-3.5">
+        <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 space-y-3 shadow-inner">
+          <div class="flex items-baseline justify-between border-b border-white/10 pb-2.5">
             <span class="text-xs text-slate-400">ราคาป้ายต่างประเทศ</span>
-            <span id="resForeignPrice" class="text-base font-semibold font-mono">-</span>
+            <span id="resForeignPrice" class="text-base font-semibold num-font">-</span>
           </div>
 
           <div class="flex items-baseline justify-between">
             <div>
               <span class="text-xs text-emerald-400 font-medium block">ราคาสุทธิ (เงินบาท)</span>
-              <span id="resRateUsed" class="text-[10px] text-slate-400">เรต 1 JPY = 0.23 THB</span>
+              <span id="resRateUsed" class="text-[10px] num-font text-slate-400">เรต 1 JPY = 0.23 THB</span>
             </div>
-            <span id="resThbFinal" class="text-2xl font-bold text-emerald-400 font-mono">฿0</span>
+            <span id="resThbFinal" class="text-2xl font-bold text-emerald-400 num-font">฿0</span>
           </div>
         </div>
 
-        <!-- Thailand Price Comparison -->
-        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70 space-y-2">
+        <div class="bg-slate-50/90 rounded-2xl p-3.5 border border-slate-200/75 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs text-slate-500">ราคาขายทั่วไปในไทย (กะคร่าวๆ โดย AI)</span>
-            <span id="resThaiPrice" class="text-sm font-bold text-slate-800 font-mono">฿0</span>
+            <span class="text-xs text-slate-500">ราคาทั่วไปในไทย (กะคร่าวๆ โดย AI)</span>
+            <span id="resThaiPrice" class="text-sm font-bold text-slate-800 num-font">฿0</span>
           </div>
-          <div class="flex items-center justify-between pt-1 border-t border-slate-200/60">
+          <div class="flex items-center justify-between pt-1.5 border-t border-slate-200/70">
             <span class="text-xs font-medium text-slate-600">ส่วนต่างที่ AI กะไว้</span>
-            <span id="resDiffText" class="text-xs font-bold text-emerald-600">-</span>
+            <span id="resDiffText" class="text-xs font-bold text-emerald-600 num-font">-</span>
           </div>
-          <p id="resThaiNote" class="text-[11px] text-slate-400 leading-relaxed">-</p>
-          <p class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200/70 rounded-lg px-2.5 py-1.5">
-            * ตัวเลขราคาไทยเป็นการกะคร่าวๆ ของ AI เท่านั้น ไม่ใช่ราคาตลาดหรือราคาหน้าช้อปจริง โดยเฉพาะผลไม้/อาหารสด/สินค้าส่งออกของไทยควรเช็กราคาจริงด้านล่าง
+          <p id="resThaiNote" class="text-[11px] text-slate-500 leading-relaxed">-</p>
+          <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-xl px-2.5 py-1.5 leading-relaxed">
+            * ตัวเลขราคาไทยเป็นการกะคร่าวๆ ของ AI เท่านั้น ไม่ใช่ราคาตลาดจริง โดยเฉพาะผลไม้/อาหารสด/ของส่งออกของไทยควรเช็กราคาจริงด้านล่าง
           </p>
         </div>
 
-        <!-- Quick Search Buttons -->
-        <div class="space-y-2 pt-1">
-          <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">เช็กราคาจริงในไทยทันที</p>
+        <div class="space-y-2 pt-0.5">
+          <p class="text-[11px] font-medium text-slate-400">เช็กราคาจริงในไทย</p>
           <div class="grid grid-cols-3 gap-2">
-            <a id="linkShopee" href="#" target="_blank" rel="noopener" class="py-2.5 px-2 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/60 rounded-xl text-xs font-semibold text-center transition">
+            <a id="linkShopee" href="#" target="_blank" rel="noopener" class="py-2.5 px-2 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/70 rounded-xl text-xs font-semibold text-center transition">
               Shopee
             </a>
-            <a id="linkLazada" href="#" target="_blank" rel="noopener" class="py-2.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/60 rounded-xl text-xs font-semibold text-center transition">
+            <a id="linkLazada" href="#" target="_blank" rel="noopener" class="py-2.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/70 rounded-xl text-xs font-semibold text-center transition">
               Lazada
             </a>
-            <a id="linkGoogle" href="#" target="_blank" rel="noopener" class="py-2.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold text-center transition">
+            <a id="linkGoogle" href="#" target="_blank" rel="noopener" class="py-2.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80 rounded-xl text-xs font-semibold text-center transition">
               Google
             </a>
           </div>
@@ -221,17 +224,17 @@
   </main>
 
   <!-- Settings Modal -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 class="font-bold text-base text-slate-900">ตั้งค่าการใช้งาน</h3>
-        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-xl text-slate-400 hover:bg-slate-100 flex items-center justify-center">✕</button>
       </div>
 
       <div class="space-y-3 text-xs">
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Gemini API Key / Token (เก็บในเครื่องนี้เท่านั้น)</label>
-          <input type="password" id="inputApiKey" placeholder="AIzaSy... หรือคีย์ที่มีอยู่" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500 font-mono" />
+          <input type="password" id="inputApiKey" placeholder="AIzaSy... หรือคีย์ที่มีอยู่" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500 num-font" />
           <div class="mt-2 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="font-semibold text-slate-700">วิธีสร้างคีย์ของตัวเอง</span>
@@ -248,11 +251,11 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">ค่ารูดบัตร FX (%)</label>
-            <input type="number" step="0.1" id="inputFxPercent" value="2.5" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500" />
+            <input type="number" step="0.1" id="inputFxPercent" value="2.5" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500 num-font" />
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Tax Refund (%)</label>
-            <input type="number" step="0.1" id="inputTaxPercent" value="8" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500" />
+            <input type="number" step="0.1" id="inputTaxPercent" value="8" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500 num-font" />
           </div>
         </div>
 
@@ -271,7 +274,7 @@
               <option value="SGD">SGD (ดอลลาร์สิงคโปร์)</option>
               <option value="HKD">HKD (ดอลลาร์ฮ่องกง)</option>
             </select>
-            <input type="number" step="0.0001" id="inputManualRate" placeholder="เช่น 0.225" class="px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500" />
+            <input type="number" step="0.0001" id="inputManualRate" placeholder="เช่น 0.225" class="px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500 num-font" />
           </div>
         </div>
       </div>
@@ -285,11 +288,11 @@
   </div>
 
   <!-- History Modal -->
-  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 class="font-bold text-base text-slate-900">ประวัติการสแกน (10 รายการล่าสุด)</h3>
-        <button onclick="closeHistoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+        <button onclick="closeHistoryModal()" class="w-8 h-8 rounded-xl text-slate-400 hover:bg-slate-100 flex items-center justify-center">✕</button>
       </div>
       <div id="historyList" class="overflow-y-auto space-y-2.5 flex-1 text-xs">
         <p class="text-slate-400 text-center py-6">ยังไม่มีประวัติการสแกน</p>
@@ -301,7 +304,6 @@
   </div>
 
   <script>
-    // --- State & Default Config ---
     const DEFAULT_RATES_TO_THB = {
       JPY: 0.225,
       CNY: 4.75,
@@ -321,7 +323,6 @@
     let sourceImageObj = null;
     let activeHighlightBox = null;
 
-    // --- Initialization ---
     window.addEventListener('DOMContentLoaded', () => {
       loadSettingsToUI();
       checkApiKeyStatus();
@@ -366,11 +367,9 @@
     async function fetchExchangeRates() {
       const infoEl = document.getElementById('headerRateInfo');
       try {
-        // Frankfurter API (Free, no key required, base THB)
         const res = await fetch('https://api.frankfurter.app/latest?from=THB');
         if (!res.ok) throw new Error('Rate fetch failed');
         const data = await res.json();
-        // Convert from THB->XXX to XXX->THB
         for (const [curr, rateFromThb] of Object.entries(data.rates)) {
           if (rateFromThb > 0) {
             liveRatesToThb[curr] = 1 / rateFromThb;
@@ -382,7 +381,6 @@
       }
     }
 
-    // --- Modals ---
     function openSettingsModal() {
       loadSettingsToUI();
       document.getElementById('settingsModal').classList.remove('hidden');
@@ -409,7 +407,6 @@
       if (currentAnalysis) recalculateCurrent();
     }
 
-    // --- Image Compression & Canvas Highlight ---
     function compressImage(file, maxWidth = 1024, quality = 0.8) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -505,7 +502,6 @@
       drawCanvasWithHighlight(null);
     }
 
-    // --- Handle Upload & Call Gemini ---
     async function handleImageUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -537,7 +533,7 @@
         showError(err.message || 'ไม่สามารถวิเคราะห์รูปภาพได้ กรุณาลองใหม่อีกครั้ง');
       } finally {
         document.getElementById('loadingOverlay').classList.add('hidden');
-        event.target.value = ''; // reset input
+        event.target.value = '';
       }
     }
 
@@ -669,7 +665,6 @@
       return JSON.parse(cleanedJson);
     }
 
-    // --- Render & Calculate ---
     function getRateForCurrency(currencyCode) {
       const code = (currencyCode || 'JPY').toUpperCase();
       const s = getSettings();
@@ -709,19 +704,19 @@
         : 'bg-emerald-100 text-emerald-800';
 
       return `
-        <div onclick="highlightMenuItem(${originalIndex})" class="p-3 rounded-2xl bg-slate-50 hover:bg-sky-50/70 active:scale-[0.99] transition border border-slate-200/70 cursor-pointer space-y-1">
-          <div class="flex items-start justify-between gap-2">
+        <div onclick="highlightMenuItem(${originalIndex})" class="p-3.5 rounded-2xl bg-white hover:bg-sky-50/60 active:scale-[0.99] transition-all border border-slate-200/80 shadow-2xs cursor-pointer space-y-1">
+          <div class="flex items-start justify-between gap-2.5">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap mb-1">
                 <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full ${tagClass}">${roleTag}</span>
-                ${hasBox ? `<span class="inline-block text-[10px] font-medium px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">จิ้มดูไฮไลท์</span>` : ''}
+                ${hasBox ? `<span class="inline-block text-[10px] font-medium px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">ไฮไลท์</span>` : ''}
               </div>
-              <p class="text-xs font-bold text-slate-800">${m.name_th || 'ไม่ระบุชื่อเมนู'}</p>
+              <p class="text-[13px] font-bold text-slate-800">${m.name_th || 'ไม่ระบุชื่อเมนู'}</p>
               ${m.original_name ? `<p class="text-[10px] text-slate-400">ต้นฉบับ: ${m.original_name}</p>` : ''}
             </div>
             <div class="text-right shrink-0">
-              <span class="block text-sm font-bold text-emerald-600 font-mono">${prefix}฿${thbVal.toLocaleString()}</span>
-              <span class="block text-[10px] text-slate-400 font-mono">${prefix}${rawPrice.toLocaleString()} ${curr}</span>
+              <span class="block text-sm font-bold text-emerald-600 num-font">${prefix}฿${thbVal.toLocaleString()}</span>
+              <span class="block text-[10px] text-slate-400 num-font">${prefix}${rawPrice.toLocaleString()} ${curr}</span>
             </div>
           </div>
           ${m.detail_th ? `<p class="text-[11px] text-slate-500 leading-snug">${m.detail_th}</p>` : ''}
@@ -748,24 +743,24 @@
       const productContainer = document.getElementById('productModeContainer');
 
       if (isMenu) {
-        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-800';
-        badge.textContent = 'เมนูอาหาร (แปลงเป็นเงินบาท)';
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800';
+        badge.textContent = 'เมนูอาหาร · เงินบาท';
         menuContainer.classList.remove('hidden');
         productContainer.classList.add('hidden');
 
-        document.getElementById('menuRateNote').textContent = `เรต 1 ${curr} = ${rate.toFixed(4)} THB ${isManual ? '(เรตกำหนดเอง)' : ''}`;
+        document.getElementById('menuRateNote').textContent = `1 ${curr} = ${rate.toFixed(4)} THB ${isManual ? '(กำหนดเอง)' : ''}`;
         const listEl = document.getElementById('menuItemsList');
         const items = Array.isArray(item.menu_items) ? item.menu_items : [];
 
         if (items.length === 0) {
           const singleThb = convertForeignToThb(item.foreign_price, rate, useFx, useTax, s);
           listEl.innerHTML = `
-            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
+            <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-between gap-3">
               <div>
                 <p class="text-xs font-semibold text-slate-800">${item.product_name || 'เมนูที่อ่านได้'}</p>
-                <p class="text-[11px] text-slate-400">${(Number(item.foreign_price) || 0).toLocaleString()} ${curr}</p>
+                <p class="text-[11px] text-slate-400 num-font">${(Number(item.foreign_price) || 0).toLocaleString()} ${curr}</p>
               </div>
-              <span class="text-sm font-bold text-emerald-600 font-mono">฿${singleThb.toLocaleString()}</span>
+              <span class="text-sm font-bold text-emerald-600 num-font">฿${singleThb.toLocaleString()}</span>
             </div>
           `;
         } else {
@@ -775,10 +770,10 @@
 
           let html = '';
           if (mainOrStandalone.length > 0) {
-            html += `<div class="space-y-2"><p class="text-[11px] font-semibold text-emerald-700">เมนูหลัก / รายการเดี่ยว</p>${mainOrStandalone.map(({ m, idx }) => renderMenuItemCard(m, idx, curr, rate, useFx, useTax, s)).join('')}</div>`;
+            html += `<div class="space-y-2"><p class="text-[11px] font-semibold text-emerald-700 px-0.5">เมนูหลัก / รายการเดี่ยว</p>${mainOrStandalone.map(({ m, idx }) => renderMenuItemCard(m, idx, curr, rate, useFx, useTax, s)).join('')}</div>`;
           }
           if (addons.length > 0) {
-            html += `<div class="space-y-2 pt-1"><p class="text-[11px] font-semibold text-amber-700">ตัวเลือกบวกเพิ่มจากเมนูหลัก (+)</p>${addons.map(({ m, idx }) => renderMenuItemCard(m, idx, curr, rate, useFx, useTax, s)).join('')}</div>`;
+            html += `<div class="space-y-2 pt-1"><p class="text-[11px] font-semibold text-amber-700 px-0.5">ตัวเลือกบวกเพิ่ม (+)</p>${addons.map(({ m, idx }) => renderMenuItemCard(m, idx, curr, rate, useFx, useTax, s)).join('')}</div>`;
           }
           listEl.innerHTML = html;
         }
@@ -787,7 +782,6 @@
         return;
       }
 
-      // Product Mode
       menuContainer.classList.add('hidden');
       productContainer.classList.remove('hidden');
 
@@ -798,7 +792,7 @@
       const diff = thaiMarketPrice - thbRounded;
 
       document.getElementById('resForeignPrice').textContent = `${foreignPrice.toLocaleString()} ${curr}`;
-      document.getElementById('resRateUsed').textContent = `เรต 1 ${curr} = ${rate.toFixed(4)} THB ${isManual ? '(เรตกำหนดเอง)' : ''}`;
+      document.getElementById('resRateUsed').textContent = `1 ${curr} = ${rate.toFixed(4)} THB ${isManual ? '(กำหนดเอง)' : ''}`;
       document.getElementById('resThbFinal').textContent = `฿${thbRounded.toLocaleString()}`;
 
       document.getElementById('resThaiPrice').textContent = thaiMarketPrice > 0 ? `฿${thaiMarketPrice.toLocaleString()}` : 'ไม่ได้ประเมินตัวเลข';
@@ -807,28 +801,27 @@
       const diffText = document.getElementById('resDiffText');
 
       if (isFreshOrLocalExport || thaiMarketPrice <= 0) {
-        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
-        badge.textContent = 'ประเมินคร่าวๆ (ควรเช็กราคาจริง)';
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800';
+        badge.textContent = 'ประเมินคร่าวๆ';
         diffText.className = 'text-xs font-bold text-slate-500';
         diffText.textContent = 'ไม่ได้เทียบราคาไทย';
       } else if (diff > 50) {
-        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800';
         badge.textContent = 'AI กะว่าถูกกว่าไทย';
-        diffText.className = 'text-xs font-bold text-emerald-600';
+        diffText.className = 'text-xs font-bold text-emerald-600 num-font';
         diffText.textContent = `ถูกกว่าไทย ~฿${diff.toLocaleString()}`;
       } else if (diff >= -50) {
-        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800';
         badge.textContent = 'AI กะว่าราคาใกล้เคียงไทย';
-        diffText.className = 'text-xs font-bold text-amber-600';
+        diffText.className = 'text-xs font-bold text-amber-600 num-font';
         diffText.textContent = `ต่างกัน ~฿${Math.abs(diff).toLocaleString()}`;
       } else {
-        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800';
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800';
         badge.textContent = 'AI กะว่าไทยถูกกว่า';
-        diffText.className = 'text-xs font-bold text-rose-600';
+        diffText.className = 'text-xs font-bold text-rose-600 num-font';
         diffText.textContent = `แพงกว่าไทย ~฿${Math.abs(diff).toLocaleString()}`;
       }
 
-      // Quick Search Links
       const kw = encodeURIComponent(item.search_keyword || item.product_name || '');
       document.getElementById('linkShopee').href = `https://shopee.co.th/search?keyword=${kw}`;
       document.getElementById('linkLazada').href = `https://www.lazada.co.th/catalog/?q=${kw}`;
@@ -837,7 +830,6 @@
       document.getElementById('resultSection').classList.remove('hidden');
     }
 
-    // --- Demo Data ---
     function loadDemoData() {
       hideError();
       activeHighlightBox = null;
@@ -858,7 +850,6 @@
       renderResult(currentAnalysis);
     }
 
-    // --- Local History ---
     function saveToHistory(item) {
       let history = JSON.parse(localStorage.getItem('snapprice_history') || '[]');
       history.unshift({
@@ -876,10 +867,10 @@
         listEl.innerHTML = '<p class="text-slate-400 text-center py-6">ยังไม่มีประวัติการสแกน</p>';
       } else {
         listEl.innerHTML = history.map((h, idx) => `
-          <div onclick="loadFromHistory(${idx})" class="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/60 cursor-pointer flex items-center justify-between gap-2">
+          <div onclick="loadFromHistory(${idx})" class="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/70 cursor-pointer flex items-center justify-between gap-2">
             <div class="min-w-0">
               <p class="font-semibold text-slate-800 truncate">${h.product_name}</p>
-              <p class="text-[11px] text-slate-400">${h.is_restaurant_menu ? 'เมนูอาหาร' : `${(Number(h.foreign_price) || 0).toLocaleString()} ${h.currency_code || ''}`} • ${h.timestamp}</p>
+              <p class="text-[11px] text-slate-400 num-font">${h.is_restaurant_menu ? 'เมนูอาหาร' : `${(Number(h.foreign_price) || 0).toLocaleString()} ${h.currency_code || ''}`} • ${h.timestamp}</p>
             </div>
             <span class="text-emerald-600 font-semibold text-xs shrink-0">ดูผล ›</span>
           </div>
@@ -906,7 +897,6 @@
       openHistoryModal();
     }
 
-    // --- Error Helpers ---
     function showError(msg) {
       document.getElementById('errorText').textContent = msg;
       document.getElementById('errorBox').classList.remove('hidden');
