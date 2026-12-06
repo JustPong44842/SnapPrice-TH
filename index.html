@@ -80,7 +80,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
-        เปิดกล้องถ่ายป้ายราคา
+        เปิดกล้องถ่ายป้ายราคา / เมนู
       </button>
 
       <div class="grid grid-cols-2 gap-2.5">
@@ -121,7 +121,7 @@
         <img id="previewImg" src="" alt="Preview" class="object-contain max-h-56 w-full" />
         <div id="loadingOverlay" class="hidden absolute inset-0 bg-slate-900/75 backdrop-blur-sm flex flex-col items-center justify-center text-white p-4 text-center">
           <div class="w-9 h-9 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin mb-2.5"></div>
-          <p class="text-sm font-medium">กำลังอ่านป้ายราคา & เทียบราคาไทย...</p>
+          <p class="text-sm font-medium">กำลังอ่านป้ายราคา / เมนู...</p>
           <p class="text-[11px] text-slate-300 mt-1" id="loadingSubtext">ย่อขนาดรูปแล้ว ส่งวิเคราะห์ด้วย AI</p>
         </div>
       </div>
@@ -135,7 +135,7 @@
 
     <!-- Analysis Result Card -->
     <section id="resultSection" class="hidden bg-white rounded-3xl p-5 shadow-md border border-slate-100 space-y-4">
-      <!-- Badge & Product Name -->
+      <!-- Badge & Title -->
       <div class="space-y-1.5">
         <div class="flex items-center justify-between gap-2">
           <span id="verdictBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
@@ -149,52 +149,67 @@
 
       <!-- Translated Label Summary Box -->
       <div id="translationBox" class="bg-sky-50/80 rounded-2xl p-3.5 border border-sky-200/70 space-y-1">
-        <p class="text-[11px] font-semibold text-sky-800">แปล/สรุปข้อความบนป้ายและฉลาก (ไทย)</p>
+        <p class="text-[11px] font-semibold text-sky-800">แปล/สรุปข้อความบนป้ายหรือเมนู (ไทย)</p>
         <p id="resTranslatedText" class="text-xs text-slate-700 leading-relaxed">-</p>
       </div>
 
-      <!-- Price Conversion Box -->
-      <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-3">
-        <div class="flex items-baseline justify-between border-b border-slate-800 pb-2.5">
-          <span class="text-xs text-slate-400">ราคาป้ายต่างประเทศ</span>
-          <span id="resForeignPrice" class="text-base font-semibold font-mono">-</span>
-        </div>
-
-        <div class="flex items-baseline justify-between">
-          <div>
-            <span class="text-xs text-emerald-400 font-medium block">ราคาสุทธิ (เงินบาท)</span>
-            <span id="resRateUsed" class="text-[10px] text-slate-400">เรต 1 JPY = 0.23 THB</span>
-          </div>
-          <span id="resThbFinal" class="text-2xl font-bold text-emerald-400 font-mono">฿0</span>
-        </div>
-      </div>
-
-      <!-- Thailand Price Comparison -->
-      <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70 space-y-2">
+      <!-- Menu Mode View (Shown when is_restaurant_menu === true) -->
+      <div id="menuModeContainer" class="hidden space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs text-slate-500">ราคาขายทั่วไปในไทย (ประมาณ)</span>
-          <span id="resThaiPrice" class="text-sm font-bold text-slate-800 font-mono">฿0</span>
+          <p class="text-xs font-semibold text-slate-700">รายการเมนูและราคาเงินบาท (ไม่เทียบราคาไทย)</p>
+          <span id="menuRateNote" class="text-[10px] text-slate-400">-</span>
         </div>
-        <div class="flex items-center justify-between pt-1 border-t border-slate-200/60">
-          <span class="text-xs font-medium text-slate-600">ส่วนต่างราคา</span>
-          <span id="resDiffText" class="text-xs font-bold text-emerald-600">-</span>
-        </div>
-        <p id="resThaiNote" class="text-[11px] text-slate-400 leading-relaxed">-</p>
+        <div id="menuItemsList" class="space-y-2"></div>
       </div>
 
-      <!-- Quick Search Buttons -->
-      <div class="space-y-2 pt-1">
-        <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">เช็กราคาจริงในไทยทันที</p>
-        <div class="grid grid-cols-3 gap-2">
-          <a id="linkShopee" href="#" target="_blank" rel="noopener" class="py-2.5 px-2 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/60 rounded-xl text-xs font-semibold text-center transition">
-            Shopee
-          </a>
-          <a id="linkLazada" href="#" target="_blank" rel="noopener" class="py-2.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/60 rounded-xl text-xs font-semibold text-center transition">
-            Lazada
-          </a>
-          <a id="linkGoogle" href="#" target="_blank" rel="noopener" class="py-2.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold text-center transition">
-            Google
-          </a>
+      <!-- Product Mode View (Shown when is_restaurant_menu === false) -->
+      <div id="productModeContainer" class="space-y-4">
+        <!-- Price Conversion Box -->
+        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-3">
+          <div class="flex items-baseline justify-between border-b border-slate-800 pb-2.5">
+            <span class="text-xs text-slate-400">ราคาป้ายต่างประเทศ</span>
+            <span id="resForeignPrice" class="text-base font-semibold font-mono">-</span>
+          </div>
+
+          <div class="flex items-baseline justify-between">
+            <div>
+              <span class="text-xs text-emerald-400 font-medium block">ราคาสุทธิ (เงินบาท)</span>
+              <span id="resRateUsed" class="text-[10px] text-slate-400">เรต 1 JPY = 0.23 THB</span>
+            </div>
+            <span id="resThbFinal" class="text-2xl font-bold text-emerald-400 font-mono">฿0</span>
+          </div>
+        </div>
+
+        <!-- Thailand Price Comparison -->
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-500">ราคาขายทั่วไปในไทย (กะคร่าวๆ โดย AI)</span>
+            <span id="resThaiPrice" class="text-sm font-bold text-slate-800 font-mono">฿0</span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-slate-200/60">
+            <span class="text-xs font-medium text-slate-600">ส่วนต่างที่ AI กะไว้</span>
+            <span id="resDiffText" class="text-xs font-bold text-emerald-600">-</span>
+          </div>
+          <p id="resThaiNote" class="text-[11px] text-slate-400 leading-relaxed">-</p>
+          <p class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200/70 rounded-lg px-2.5 py-1.5">
+            * ตัวเลขราคาไทยเป็นการกะคร่าวๆ ของ AI เท่านั้น ไม่ใช่ราคาตลาดหรือราคาหน้าช้อปจริง โดยเฉพาะผลไม้/อาหารสด/สินค้าส่งออกของไทยควรเช็กราคาจริงด้านล่าง
+          </p>
+        </div>
+
+        <!-- Quick Search Buttons -->
+        <div class="space-y-2 pt-1">
+          <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">เช็กราคาจริงในไทยทันที</p>
+          <div class="grid grid-cols-3 gap-2">
+            <a id="linkShopee" href="#" target="_blank" rel="noopener" class="py-2.5 px-2 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/60 rounded-xl text-xs font-semibold text-center transition">
+              Shopee
+            </a>
+            <a id="linkLazada" href="#" target="_blank" rel="noopener" class="py-2.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/60 rounded-xl text-xs font-semibold text-center transition">
+              Lazada
+            </a>
+            <a id="linkGoogle" href="#" target="_blank" rel="noopener" class="py-2.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold text-center transition">
+              Google
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -455,17 +470,30 @@
     }
 
     async function analyzeWithGemini(apiKey, base64Image) {
-      const systemPrompt = `คุณคือผู้ช่วยช้อปปิ้งต่างประเทศ วิเคราะห์รูปสินค้าและป้ายราคา แล้วตอบกลับเป็น JSON เท่านั้น (ห้ามมี Markdown หรือข้อความอื่นปน)
+      const systemPrompt = `คุณคือผู้ช่วยช้อปปิ้งและอ่านเมนูต่างประเทศ วิเคราะห์รูปป้ายราคาหรือเมนูอาหาร แล้วตอบกลับเป็น JSON เท่านั้น (ห้ามมี Markdown หรือข้อความอื่นปน)
+กติกาสำคัญ:
+1. ถ้าเป็น "เมนูอาหารในร้านอาหาร" ให้ตั้ง is_restaurant_menu เป็น true และใส่รายการอาหารที่อ่านได้ใน menu_items (ไม่เกิน 12 รายการ) พร้อมแปลชื่ออาหารและคำอธิบายสั้นๆ เป็นภาษาไทย และตั้ง estimated_thb_price_in_thailand เป็น 0
+2. ถ้าเป็น "สินค้าทั่วไป" ให้ตั้ง is_restaurant_menu เป็น false และประเมินราคาในไทยเฉพาะเมื่อเป็นสินค้าที่ขายทั่วไปเทียบในไทยได้สมเหตุสมผล หากเป็นผลไม้/อาหารสด/สินค้าส่งออกของไทยหรือของเฉพาะถิ่นที่เทียบราคาไทยยาก ให้ตั้ง is_fresh_or_local_export เป็น true และตั้ง estimated_thb_price_in_thailand เป็น 0
+
 โครงสร้าง JSON:
 {
-  "product_name": "ชื่อสินค้า แบรนด์ รุ่น ขนาด (ภาษาอังกฤษหรือไทยให้ค้นหาง่าย)",
+  "is_restaurant_menu": false,
+  "is_fresh_or_local_export": false,
+  "product_name": "ชื่อสินค้า หรือ ชื่อหมวดเมนู/ร้าน",
   "search_keyword": "คำค้นหาสั้นๆ แม่นยำสำหรับ Shopee/Lazada",
   "foreign_price": 0,
   "currency_code": "รหัสสกุลเงิน 3 ตัวอักษร เช่น JPY, CNY, KRW, EUR, USD, TWD",
-  "price_note": "หมายเหตุป้ายราคา เช่น ราคารวมภาษีแล้ว (ก่อนภาษี 1,000 เยน)",
-  "translated_label_summary": "แปล/สรุปใจความสำคัญบนป้ายหรือฉลากเป็นภาษาไทยแบบสั้นกระชับ (เช่น รุ่น/สี/ส่วนผสม/เงื่อนไขโปรโมชัน)",
+  "price_note": "หมายเหตุป้ายราคา เช่น ราคารวมภาษีแล้ว",
+  "translated_label_summary": "แปล/สรุปข้อความสำคัญบนป้ายหรือฉลากเป็นภาษาไทยแบบสั้นกระชับ",
   "estimated_thb_price_in_thailand": 0,
-  "thai_price_source_note": "ประเมินราคาขายปลีกทั่วไปในไทยโดยประมาณ"
+  "thai_price_source_note": "คำอธิบายสั้นๆ เกี่ยวกับการประเมินราคาไทย",
+  "menu_items": [
+    {
+      "name_th": "ชื่อเมนูแปลไทย (ชื่อเดิม)",
+      "detail_th": "คำอธิบายสั้นๆ เป็นภาษาไทย เช่น น้ำซุปกระดูกหมู หมูชาชู",
+      "price": 0
+    }
+  ]
 }`;
 
       const modelsToTry = ['gemini-3.5-flash-lite'];
@@ -524,7 +552,7 @@
       }
 
       const rawText = attempt.data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!rawText) throw new Error('AI ไม่สามารถอ่านข้อมูลจากรูปนี้ได้ ลองถ่ายให้เห็นป้ายราคาชัดขึ้นครับ');
+      if (!rawText) throw new Error('AI ไม่สามารถอ่านข้อมูลจากรูปนี้ได้ ลองถ่ายให้เห็นป้ายราคาหรือเมนูชัดขึ้นครับ');
 
       const cleanedJson = rawText.replace(/```json|```/g, '').trim();
       return JSON.parse(cleanedJson);
@@ -541,6 +569,18 @@
       return { rate, isManual: false };
     }
 
+    function convertForeignToThb(amount, rate, useFx, useTax, s) {
+      let adjusted = Number(amount) || 0;
+      if (useTax) {
+        adjusted = adjusted * (1 - s.taxPercent / 100);
+      }
+      let thb = adjusted * rate;
+      if (useFx) {
+        thb = thb * (1 + s.fxPercent / 100);
+      }
+      return Math.round(thb);
+    }
+
     function recalculateCurrent() {
       if (currentAnalysis) renderResult(currentAnalysis);
     }
@@ -552,56 +592,96 @@
 
       const curr = (item.currency_code || 'JPY').toUpperCase();
       const { rate, isManual } = getRateForCurrency(curr);
+      const isMenu = Boolean(item.is_restaurant_menu) || (Array.isArray(item.menu_items) && item.menu_items.length > 0 && !item.foreign_price);
 
-      let foreignPrice = Number(item.foreign_price) || 0;
-      let adjustedForeign = foreignPrice;
+      document.getElementById('resProductName').textContent = item.product_name || (isMenu ? 'รายการเมนูอาหาร' : 'ไม่ทราบชื่อสินค้า');
+      document.getElementById('resPriceNote').textContent = item.price_note || '';
+      document.getElementById('resTranslatedText').textContent = item.translated_label_summary || 'ไม่มีข้อความเพิ่มเติมบนป้ายหรือเมนู';
+      document.getElementById('currencyBadge').textContent = curr;
 
-      if (useTax) {
-        adjustedForeign = adjustedForeign * (1 - s.taxPercent / 100);
+      const badge = document.getElementById('verdictBadge');
+      const menuContainer = document.getElementById('menuModeContainer');
+      const productContainer = document.getElementById('productModeContainer');
+
+      if (isMenu) {
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-800';
+        badge.textContent = 'เมนูอาหาร (แปลงเป็นเงินบาท)';
+        menuContainer.classList.remove('hidden');
+        productContainer.classList.add('hidden');
+
+        document.getElementById('menuRateNote').textContent = `เรต 1 ${curr} = ${rate.toFixed(4)} THB ${isManual ? '(เรตกำหนดเอง)' : ''}`;
+        const listEl = document.getElementById('menuItemsList');
+        const items = Array.isArray(item.menu_items) ? item.menu_items : [];
+
+        if (items.length === 0) {
+          const singleThb = convertForeignToThb(item.foreign_price, rate, useFx, useTax, s);
+          listEl.innerHTML = `
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-xs font-semibold text-slate-800">${item.product_name || 'เมนูที่อ่านได้'}</p>
+                <p class="text-[11px] text-slate-400">${(Number(item.foreign_price) || 0).toLocaleString()} ${curr}</p>
+              </div>
+              <span class="text-sm font-bold text-emerald-600 font-mono">฿${singleThb.toLocaleString()}</span>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = items.map((m) => {
+            const rawPrice = Number(m.price) || 0;
+            const thbVal = convertForeignToThb(rawPrice, rate, useFx, useTax, s);
+            return `
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-slate-800">${m.name_th || 'ไม่ระบุชื่อเมนู'}</p>
+                  ${m.detail_th ? `<p class="text-[11px] text-slate-500 mt-0.5">${m.detail_th}</p>` : ''}
+                  <p class="text-[10px] text-slate-400 font-mono mt-0.5">${rawPrice.toLocaleString()} ${curr}</p>
+                </div>
+                <span class="text-sm font-bold text-emerald-600 font-mono shrink-0">฿${thbVal.toLocaleString()}</span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        document.getElementById('resultSection').classList.remove('hidden');
+        return;
       }
-      let thbPrice = adjustedForeign * rate;
-      if (useFx) {
-        thbPrice = thbPrice * (1 + s.fxPercent / 100);
-      }
 
-      const thbRounded = Math.round(thbPrice);
-      const thaiMarketPrice = Math.round(Number(item.estimated_thb_price_in_thailand) || 0);
+      // Product Mode
+      menuContainer.classList.add('hidden');
+      productContainer.classList.remove('hidden');
+
+      const foreignPrice = Number(item.foreign_price) || 0;
+      const thbRounded = convertForeignToThb(foreignPrice, rate, useFx, useTax, s);
+      const isFreshOrLocalExport = Boolean(item.is_fresh_or_local_export);
+      const thaiMarketPrice = isFreshOrLocalExport ? 0 : Math.round(Number(item.estimated_thb_price_in_thailand) || 0);
       const diff = thaiMarketPrice - thbRounded;
 
-      // Update UI
-      document.getElementById('resProductName').textContent = item.product_name || 'ไม่ทราบชื่อสินค้า';
-      document.getElementById('resPriceNote').textContent = item.price_note || '';
-      const transText = item.translated_label_summary || 'ไม่มีข้อความเพิ่มเติมบนป้ายหรือฉลาก';
-      document.getElementById('resTranslatedText').textContent = transText;
-      document.getElementById('currencyBadge').textContent = curr;
       document.getElementById('resForeignPrice').textContent = `${foreignPrice.toLocaleString()} ${curr}`;
       document.getElementById('resRateUsed').textContent = `เรต 1 ${curr} = ${rate.toFixed(4)} THB ${isManual ? '(เรตกำหนดเอง)' : ''}`;
       document.getElementById('resThbFinal').textContent = `฿${thbRounded.toLocaleString()}`;
 
-      document.getElementById('resThaiPrice').textContent = thaiMarketPrice > 0 ? `฿${thaiMarketPrice.toLocaleString()}` : 'ไม่พบข้อมูล';
+      document.getElementById('resThaiPrice').textContent = thaiMarketPrice > 0 ? `฿${thaiMarketPrice.toLocaleString()}` : 'ไม่ได้ประเมินตัวเลข';
       document.getElementById('resThaiNote').textContent = item.thai_price_source_note || 'กดปุ่มด้านล่างเพื่อเช็กราคาจริงบนร้านค้าออนไลน์ในไทย';
 
-      const badge = document.getElementById('verdictBadge');
       const diffText = document.getElementById('resDiffText');
 
-      if (thaiMarketPrice <= 0) {
-        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700';
-        badge.textContent = 'เช็กราคาเทียบด้านล่าง';
+      if (isFreshOrLocalExport || thaiMarketPrice <= 0) {
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+        badge.textContent = 'ประเมินคร่าวๆ (ควรเช็กราคาจริง)';
         diffText.className = 'text-xs font-bold text-slate-500';
-        diffText.textContent = '-';
+        diffText.textContent = 'ไม่ได้เทียบราคาไทย';
       } else if (diff > 50) {
         badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
-        badge.textContent = 'คุ้มค่าน่าซื้อ';
+        badge.textContent = 'AI กะว่าถูกกว่าไทย';
         diffText.className = 'text-xs font-bold text-emerald-600';
         diffText.textContent = `ถูกกว่าไทย ~฿${diff.toLocaleString()}`;
       } else if (diff >= -50) {
         badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
-        badge.textContent = 'ราคาใกล้เคียงไทย';
+        badge.textContent = 'AI กะว่าราคาใกล้เคียงไทย';
         diffText.className = 'text-xs font-bold text-amber-600';
         diffText.textContent = `ต่างกัน ~฿${Math.abs(diff).toLocaleString()}`;
       } else {
         badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800';
-        badge.textContent = 'ซื้อที่ไทยถูกกว่า';
+        badge.textContent = 'AI กะว่าไทยถูกกว่า';
         diffText.className = 'text-xs font-bold text-rose-600';
         diffText.textContent = `แพงกว่าไทย ~฿${Math.abs(diff).toLocaleString()}`;
       }
@@ -620,6 +700,8 @@
       hideError();
       document.getElementById('previewSection').classList.add('hidden');
       currentAnalysis = {
+        is_restaurant_menu: false,
+        is_fresh_or_local_export: false,
         product_name: "On Cloudtilt Men's Running Shoes (Black/Ivory)",
         search_keyword: "On Cloudtilt",
         foreign_price: 22000,
@@ -653,7 +735,7 @@
           <div onclick="loadFromHistory(${idx})" class="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/60 cursor-pointer flex items-center justify-between gap-2">
             <div class="min-w-0">
               <p class="font-semibold text-slate-800 truncate">${h.product_name}</p>
-              <p class="text-[11px] text-slate-400">${h.foreign_price.toLocaleString()} ${h.currency_code} • ${h.timestamp}</p>
+              <p class="text-[11px] text-slate-400">${h.is_restaurant_menu ? 'เมนูอาหาร' : `${(Number(h.foreign_price) || 0).toLocaleString()} ${h.currency_code || ''}`} • ${h.timestamp}</p>
             </div>
             <span class="text-emerald-600 font-semibold text-xs shrink-0">ดูผล ›</span>
           </div>
