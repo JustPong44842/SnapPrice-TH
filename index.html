@@ -461,7 +461,7 @@
   "thai_price_source_note": "ประเมินราคาขายปลีกทั่วไปในไทยโดยประมาณ"
 }`;
 
-      const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+      const modelsToTry = ['gemini-3.5-flash-lite'];
       const basePayload = {
         contents: [{
           parts: [
@@ -478,40 +478,40 @@
       const isAqToken = apiKey.startsWith('AQ.');
       let attempt = null;
 
-      if (isAqToken) {
-        // ลองส่งแบบ Bearer Token ก่อน แล้วสำรองด้วย Query Key
-        attempt = await sendGeminiRequest(
-          endpoint,
-          {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
-          },
-          basePayload
-        );
-        if (!attempt.ok) {
+      for (const modelName of modelsToTry) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+
+        if (isAqToken) {
+          attempt = await sendGeminiRequest(
+            endpoint,
+            {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${apiKey}`
+            },
+            basePayload
+          );
+          if (!attempt.ok) {
+            attempt = await sendGeminiRequest(
+              `${endpoint}?key=${encodeURIComponent(apiKey)}`,
+              { 'Content-Type': 'application/json' },
+              basePayload
+            );
+          }
+        } else {
           attempt = await sendGeminiRequest(
             `${endpoint}?key=${encodeURIComponent(apiKey)}`,
             { 'Content-Type': 'application/json' },
             basePayload
           );
         }
-      } else {
-        attempt = await sendGeminiRequest(
-          `${endpoint}?key=${encodeURIComponent(apiKey)}`,
-          { 'Content-Type': 'application/json' },
-          basePayload
-        );
+
+        if (attempt.ok) break;
       }
 
-      if (!attempt.ok) {
-        const msg = attempt.data?.error?.message || `API Error (${attempt.status})`;
-        if (attempt.status === 429) {
+      if (!attempt || !attempt.ok) {
+        const msg = attempt?.data?.error?.message || `API Error (${attempt?.status || 'unknown'})`;
+        if (attempt?.status === 429) {
           throw new Error('ใช้งานเกินโควตาชั่วคราว (Rate Limit) กรุณารอสักครู่แล้วลองใหม่ครับ');
-        }
-        if (isAqToken && /api key not valid|unauthenticated|invalid authentication/i.test(msg)) {
-          throw new Error(
-            `${msg}\n\nคีย์ที่ขึ้นต้นด้วย AQ. ยังไม่สามารถใช้ยืนยันตัวตนกับ Gemini API โดยตรงได้ครับ สามารถกด "ลองใช้ข้อมูลตัวอย่าง" เพื่อดูหน้าตาและคำนวณราคาเทียบเงินบาทได้ทันที`
-          );
         }
         throw new Error(msg);
       }
