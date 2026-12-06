@@ -21,7 +21,7 @@
       font-variant-numeric: tabular-nums;
     }
     .soft-card {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(14px);
       border: 1px solid rgba(226, 232, 240, 0.85);
       box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
@@ -123,16 +123,21 @@
 
     <!-- Image Preview & Highlight Canvas -->
     <section id="previewSection" class="hidden soft-card rounded-3xl p-3.5 space-y-2.5">
-      <div class="flex items-center justify-between px-0.5">
-        <span id="highlightStatusLabel" class="text-[11px] font-medium text-slate-500">จิ้มเมนูบนรูปเพื่อไปดูการ์ด หรือจิ้มการ์ดเพื่อไฮไลท์รูป</span>
-        <button id="clearHighlightBtn" onclick="clearHighlight()" class="hidden text-[11px] font-semibold text-rose-600 hover:text-rose-700">ล้างไฮไลท์</button>
+      <div class="flex items-center justify-between gap-2 px-0.5">
+        <span id="highlightStatusLabel" class="text-xs font-medium text-slate-600 truncate">จิ้มเมนูบนรูปหรือการ์ดด้านล่าง</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="clearHighlightBtn" onclick="clearHighlight()" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700">ล้างไฮไลท์</button>
+          <button onclick="openZoomModal()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-900 text-white active:scale-95 transition">
+            ขยายเต็มจอ
+          </button>
+        </div>
       </div>
-      <div class="relative rounded-2xl overflow-hidden bg-slate-950 max-h-64 flex items-center justify-center ring-1 ring-slate-900/10">
-        <canvas id="highlightCanvas" onclick="handleCanvasClick(event)" class="max-h-64 w-auto max-w-full object-contain cursor-pointer"></canvas>
+      <div class="relative rounded-2xl overflow-hidden bg-slate-950 max-h-80 flex items-center justify-center ring-1 ring-slate-900/10">
+        <canvas id="highlightCanvas" onclick="handleCanvasClick(event, 'highlightCanvas')" class="max-h-80 w-auto max-w-full object-contain cursor-pointer"></canvas>
         <div id="loadingOverlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center text-white p-4 text-center">
           <div class="w-9 h-9 border-[3px] border-emerald-400 border-t-transparent rounded-full animate-spin mb-2.5"></div>
           <p class="text-sm font-medium">กำลังอ่านป้ายราคา / เมนู...</p>
-          <p class="text-[11px] text-slate-300 mt-1" id="loadingSubtext">ย่อขนาดรูปแล้ว ส่งวิเคราะห์ด้วย AI</p>
+          <p class="text-xs text-slate-300 mt-1" id="loadingSubtext">ย่อขนาดรูปแล้ว ส่งวิเคราะห์ด้วย AI</p>
         </div>
       </div>
     </section>
@@ -148,18 +153,18 @@
       <!-- Badge & Title -->
       <div class="space-y-1.5">
         <div class="flex items-center justify-between gap-2">
-          <span id="verdictBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+          <span id="verdictBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
             คุ้มค่าน่าซื้อ
           </span>
-          <span id="currencyBadge" class="text-xs num-font font-bold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600">JPY</span>
+          <span id="currencyBadge" class="text-xs num-font font-bold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600">JPY</span>
         </div>
-        <h2 id="resProductName" class="text-[17px] font-bold text-slate-900 leading-snug">-</h2>
+        <h2 id="resProductName" class="text-lg font-bold text-slate-900 leading-snug">-</h2>
         <p id="resPriceNote" class="text-xs text-slate-500">-</p>
       </div>
 
       <!-- Translated Label Summary Box -->
       <div id="translationBox" class="bg-sky-50/75 rounded-2xl p-3.5 border border-sky-200/70 space-y-1">
-        <p class="text-[11px] font-semibold text-sky-900">แปล / สรุปข้อความสำคัญ (ภาษาไทย)</p>
+        <p class="text-xs font-semibold text-sky-900">แปล / สรุปข้อความสำคัญ (ภาษาไทย)</p>
         <p id="resTranslatedText" class="text-xs text-slate-700 leading-relaxed">-</p>
       </div>
 
@@ -167,7 +172,7 @@
       <div id="menuModeContainer" class="hidden space-y-3">
         <div class="flex items-center justify-between gap-2">
           <p class="text-xs font-semibold text-slate-700">รายการเมนู (จิ้มเพื่อไฮไลท์บนรูป)</p>
-          <span id="menuRateNote" class="text-[10px] num-font text-slate-400">-</span>
+          <span id="menuRateNote" class="text-[11px] num-font text-slate-400">-</span>
         </div>
         <div id="menuItemsList" class="space-y-2.5"></div>
       </div>
@@ -183,7 +188,7 @@
           <div class="flex items-baseline justify-between">
             <div>
               <span class="text-xs text-emerald-400 font-medium block">ราคาสุทธิ (เงินบาท)</span>
-              <span id="resRateUsed" class="text-[10px] num-font text-slate-400">เรต 1 JPY = 0.23 THB</span>
+              <span id="resRateUsed" class="text-[11px] num-font text-slate-400">เรต 1 JPY = 0.23 THB</span>
             </div>
             <span id="resThbFinal" class="text-2xl font-bold text-emerald-400 num-font">฿0</span>
           </div>
@@ -198,14 +203,14 @@
             <span class="text-xs font-medium text-slate-600">ส่วนต่างที่ AI กะไว้</span>
             <span id="resDiffText" class="text-xs font-bold text-emerald-600 num-font">-</span>
           </div>
-          <p id="resThaiNote" class="text-[11px] text-slate-500 leading-relaxed">-</p>
-          <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-xl px-2.5 py-1.5 leading-relaxed">
+          <p id="resThaiNote" class="text-xs text-slate-500 leading-relaxed">-</p>
+          <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-xl px-2.5 py-1.5 leading-relaxed">
             * ตัวเลขราคาไทยเป็นการกะคร่าวๆ ของ AI เท่านั้น ไม่ใช่ราคาตลาดจริง โดยเฉพาะผลไม้/อาหารสด/ของส่งออกของไทยควรเช็กราคาจริงด้านล่าง
           </p>
         </div>
 
         <div class="space-y-2 pt-0.5">
-          <p class="text-[11px] font-medium text-slate-400">เช็กราคาจริงในไทย</p>
+          <p class="text-xs font-medium text-slate-400">เช็กราคาจริงในไทย</p>
           <div class="grid grid-cols-3 gap-2">
             <a id="linkShopee" href="#" target="_blank" rel="noopener" class="py-2.5 px-2 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/70 rounded-xl text-xs font-semibold text-center transition">
               Shopee
@@ -222,6 +227,20 @@
     </section>
 
   </main>
+
+  <!-- Fullscreen Zoom Modal for Mobile -->
+  <div id="zoomModal" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xs flex flex-col p-4">
+    <div class="flex items-center justify-between text-white pb-3 border-b border-white/10">
+      <span id="zoomStatusLabel" class="text-xs font-medium text-slate-200 truncate pr-2">แตะที่รูปเพื่อเลือกเมนูหรือดูไฮไลท์</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="clearHighlight()" class="text-xs px-2.5 py-1.5 rounded-lg bg-white/10 text-slate-200">ล้างกรอบ</button>
+        <button onclick="closeZoomModal()" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-semibold">ปิด</button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-auto flex items-center justify-center py-3">
+      <canvas id="zoomCanvas" onclick="handleCanvasClick(event, 'zoomCanvas')" class="max-w-full max-h-full object-contain rounded-xl cursor-pointer"></canvas>
+    </div>
+  </div>
 
   <!-- Settings Modal -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
@@ -322,6 +341,7 @@
     let currentAnalysis = null;
     let sourceImageObj = null;
     let activeHighlightBox = null;
+    let activeHighlightLabel = '';
 
     window.addEventListener('DOMContentLoaded', () => {
       loadSettingsToUI();
@@ -407,6 +427,16 @@
       if (currentAnalysis) recalculateCurrent();
     }
 
+    function openZoomModal() {
+      if (!sourceImageObj) return;
+      document.getElementById('zoomModal').classList.remove('hidden');
+      renderCanvasOnElement('zoomCanvas', activeHighlightBox, activeHighlightLabel);
+    }
+
+    function closeZoomModal() {
+      document.getElementById('zoomModal').classList.add('hidden');
+    }
+
     function compressImage(file, maxWidth = 1024, quality = 0.8) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -443,8 +473,8 @@
       });
     }
 
-    function drawCanvasWithHighlight(box2d, labelText = '') {
-      const canvas = document.getElementById('highlightCanvas');
+    function renderCanvasOnElement(canvasId, box2d, labelText = '') {
+      const canvas = document.getElementById(canvasId);
       if (!canvas || !sourceImageObj) return;
       const ctx = canvas.getContext('2d');
 
@@ -455,6 +485,7 @@
 
       const clearBtn = document.getElementById('clearHighlightBtn');
       const statusLabel = document.getElementById('highlightStatusLabel');
+      const zoomLabel = document.getElementById('zoomStatusLabel');
 
       if (Array.isArray(box2d) && box2d.length === 4) {
         const [ymin, xmin, ymax, xmax] = box2d.map(Number);
@@ -467,16 +498,30 @@
         ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
         ctx.fillRect(x, y, w, h);
 
-        ctx.lineWidth = Math.max(3, Math.round(canvas.width / 220));
+        ctx.lineWidth = Math.max(4, Math.round(canvas.width / 180));
         ctx.strokeStyle = '#ef4444';
         ctx.strokeRect(x, y, w, h);
         ctx.restore();
 
-        clearBtn.classList.remove('hidden');
-        statusLabel.textContent = labelText ? `ไฮไลท์ตำแหน่ง: ${labelText}` : 'แสดงกรอบไฮไลท์บนรูปแล้ว';
+        if (clearBtn) clearBtn.classList.remove('hidden');
+        const msg = labelText ? `ไฮไลท์: ${labelText}` : 'แสดงกรอบไฮไลท์บนรูปแล้ว';
+        if (statusLabel) statusLabel.textContent = msg;
+        if (zoomLabel) zoomLabel.textContent = msg;
       } else {
-        clearBtn.classList.add('hidden');
-        statusLabel.textContent = sourceImageObj ? 'จิ้มเมนูบนรูปเพื่อไปดูการ์ด หรือจิ้มการ์ดเพื่อไฮไลท์รูป' : '';
+        if (clearBtn) clearBtn.classList.add('hidden');
+        const msg = sourceImageObj ? 'จิ้มเมนูบนรูปหรือการ์ดด้านล่าง' : '';
+        if (statusLabel) statusLabel.textContent = msg;
+        if (zoomLabel) zoomLabel.textContent = 'แตะที่รูปเพื่อเลือกเมนูหรือดูไฮไลท์';
+      }
+    }
+
+    function drawCanvasWithHighlight(box2d, labelText = '') {
+      activeHighlightBox = box2d;
+      activeHighlightLabel = labelText;
+      renderCanvasOnElement('highlightCanvas', box2d, labelText);
+      const zoomModal = document.getElementById('zoomModal');
+      if (zoomModal && !zoomModal.classList.contains('hidden')) {
+        renderCanvasOnElement('zoomCanvas', box2d, labelText);
       }
     }
 
@@ -485,7 +530,6 @@
       const item = currentAnalysis.menu_items[index];
       if (!item) return;
 
-      activeHighlightBox = item.box_2d || null;
       if (!sourceImageObj) {
         showError('รูปภาพต้นฉบับจะแสดงไฮไลท์ได้เมื่อสแกนจากรูปหรืออัลบั้มครับ');
         return;
@@ -493,13 +537,13 @@
 
       const previewSec = document.getElementById('previewSection');
       previewSec.classList.remove('hidden');
-      drawCanvasWithHighlight(activeHighlightBox, item.name_th || item.original_name || '');
+      drawCanvasWithHighlight(item.box_2d || null, item.name_th || item.original_name || '');
       previewSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    function handleCanvasClick(event) {
+    function handleCanvasClick(event, canvasId = 'highlightCanvas') {
       if (!currentAnalysis || !Array.isArray(currentAnalysis.menu_items) || !sourceImageObj) return;
-      const canvas = document.getElementById('highlightCanvas');
+      const canvas = document.getElementById(canvasId);
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
 
@@ -512,7 +556,7 @@
       currentAnalysis.menu_items.forEach((m, idx) => {
         if (!Array.isArray(m.box_2d) || m.box_2d.length !== 4) return;
         const [ymin, xmin, ymax, xmax] = m.box_2d.map(Number);
-        const pad = 25;
+        const pad = 28;
         if (normX >= xmin - pad && normX <= xmax + pad && normY >= ymin - pad && normY <= ymax + pad) {
           const area = Math.max(1, (xmax - xmin) * (ymax - ymin));
           if (area < bestArea) {
@@ -525,8 +569,8 @@
       if (matchedIndex === -1) return;
 
       const item = currentAnalysis.menu_items[matchedIndex];
-      activeHighlightBox = item.box_2d || null;
-      drawCanvasWithHighlight(activeHighlightBox, item.name_th || item.original_name || '');
+      drawCanvasWithHighlight(item.box_2d || null, item.name_th || item.original_name || '');
+      closeZoomModal();
 
       const cardEl = document.getElementById(`menu-card-${matchedIndex}`);
       if (cardEl) {
@@ -539,8 +583,7 @@
     }
 
     function clearHighlight() {
-      activeHighlightBox = null;
-      drawCanvasWithHighlight(null);
+      drawCanvasWithHighlight(null, '');
     }
 
     async function handleImageUpload(event) {
@@ -556,6 +599,7 @@
 
       hideError();
       activeHighlightBox = null;
+      activeHighlightLabel = '';
       document.getElementById('resultSection').classList.add('hidden');
       document.getElementById('previewSection').classList.remove('hidden');
       document.getElementById('loadingOverlay').classList.remove('hidden');
@@ -563,7 +607,7 @@
       try {
         const { base64, loadedImg } = await compressImage(file, 1024, 0.8);
         sourceImageObj = loadedImg;
-        drawCanvasWithHighlight(null);
+        drawCanvasWithHighlight(null, '');
 
         const result = await analyzeWithGemini(apiKey, base64);
         currentAnalysis = result;
@@ -745,22 +789,22 @@
         : 'bg-emerald-100 text-emerald-800';
 
       return `
-        <div id="menu-card-${originalIndex}" onclick="highlightMenuItem(${originalIndex})" class="p-3.5 rounded-2xl bg-white hover:bg-sky-50/60 active:scale-[0.99] transition-all border border-slate-200/80 shadow-2xs cursor-pointer space-y-1">
+        <div id="menu-card-${originalIndex}" onclick="highlightMenuItem(${originalIndex})" class="p-3.5 rounded-2xl bg-white hover:bg-sky-50/60 active:scale-[0.99] transition-all border border-slate-200/80 shadow-2xs cursor-pointer space-y-1.5">
           <div class="flex items-start justify-between gap-2.5">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full ${tagClass}">${roleTag}</span>
-                ${hasBox ? `<span class="inline-block text-[10px] font-medium px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">ไฮไลท์</span>` : ''}
+                <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full ${tagClass}">${roleTag}</span>
+                ${hasBox ? `<span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">ไฮไลท์</span>` : ''}
               </div>
-              <p class="text-[13px] font-bold text-slate-800">${m.name_th || 'ไม่ระบุชื่อเมนู'}</p>
-              ${m.original_name ? `<p class="text-[10px] text-slate-400">ต้นฉบับ: ${m.original_name}</p>` : ''}
+              <p class="text-sm font-bold text-slate-800 leading-snug">${m.name_th || 'ไม่ระบุชื่อเมนู'}</p>
+              ${m.original_name ? `<p class="text-xs text-slate-400">ต้นฉบับ: ${m.original_name}</p>` : ''}
             </div>
             <div class="text-right shrink-0">
-              <span class="block text-sm font-bold text-emerald-600 num-font">${prefix}฿${thbVal.toLocaleString()}</span>
-              <span class="block text-[10px] text-slate-400 num-font">${prefix}${rawPrice.toLocaleString()} ${curr}</span>
+              <span class="block text-base font-bold text-emerald-600 num-font">${prefix}฿${thbVal.toLocaleString()}</span>
+              <span class="block text-xs text-slate-400 num-font">${prefix}${rawPrice.toLocaleString()} ${curr}</span>
             </div>
           </div>
-          ${m.detail_th ? `<p class="text-[11px] text-slate-500 leading-snug">${m.detail_th}</p>` : ''}
+          ${m.detail_th ? `<p class="text-xs text-slate-500 leading-relaxed">${m.detail_th}</p>` : ''}
         </div>
       `;
     }
@@ -784,7 +828,7 @@
       const productContainer = document.getElementById('productModeContainer');
 
       if (isMenu) {
-        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800';
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-800';
         badge.textContent = 'เมนูอาหาร · เงินบาท';
         menuContainer.classList.remove('hidden');
         productContainer.classList.add('hidden');
@@ -798,10 +842,10 @@
           listEl.innerHTML = `
             <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-between gap-3">
               <div>
-                <p class="text-xs font-semibold text-slate-800">${item.product_name || 'เมนูที่อ่านได้'}</p>
-                <p class="text-[11px] text-slate-400 num-font">${(Number(item.foreign_price) || 0).toLocaleString()} ${curr}</p>
+                <p class="text-sm font-semibold text-slate-800">${item.product_name || 'เมนูที่อ่านได้'}</p>
+                <p class="text-xs text-slate-400 num-font">${(Number(item.foreign_price) || 0).toLocaleString()} ${curr}</p>
               </div>
-              <span class="text-sm font-bold text-emerald-600 num-font">฿${singleThb.toLocaleString()}</span>
+              <span class="text-base font-bold text-emerald-600 num-font">฿${singleThb.toLocaleString()}</span>
             </div>
           `;
         } else {
@@ -811,10 +855,10 @@
 
           let html = '';
           if (mainOrStandalone.length > 0) {
-            html += `<div class="space-y-2"><p class="text-[11px] font-semibold text-emerald-700 px-0.5">เมนูหลัก / รายการเดี่ยว</p>${mainOrStandalone.map(({ m, idx }) => renderMenuItemCard(m, idx, curr, rate, useFx, useTax, s)).join('')}</div>`;
+            html += `<div class="space-y-2"><p class="text-xs font-semibold text-emerald-700 px-0.5">เมนูหลัก / รายการเดี่ยว</p>${mainOrStandalone.map(({ m, idx }) => renderMenuItemCard(m, idx, curr, rate, useFx, useTax, s)).join('')}</div>`;
           }
           if (addons.length > 0) {
-            html += `<div class="space-y-2 pt-1"><p class="text-[11px] font-semibold text-amber-700 px-0.5">ตัวเลือกบวกเพิ่ม (+)</p>${addons.map(({ m, idx }) => renderMenuItemCard(m, idx, curr, rate, useFx, useTax, s)).join('')}</div>`;
+            html += `<div class="space-y-2 pt-1"><p class="text-xs font-semibold text-amber-700 px-0.5">ตัวเลือกบวกเพิ่ม (+)</p>${addons.map(({ m, idx }) => renderMenuItemCard(m, idx, curr, rate, useFx, useTax, s)).join('')}</div>`;
           }
           listEl.innerHTML = html;
         }
@@ -842,22 +886,22 @@
       const diffText = document.getElementById('resDiffText');
 
       if (isFreshOrLocalExport || thaiMarketPrice <= 0) {
-        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800';
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
         badge.textContent = 'ประเมินคร่าวๆ';
         diffText.className = 'text-xs font-bold text-slate-500';
         diffText.textContent = 'ไม่ได้เทียบราคาไทย';
       } else if (diff > 50) {
-        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800';
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
         badge.textContent = 'AI กะว่าถูกกว่าไทย';
         diffText.className = 'text-xs font-bold text-emerald-600 num-font';
         diffText.textContent = `ถูกกว่าไทย ~฿${diff.toLocaleString()}`;
       } else if (diff >= -50) {
-        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800';
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
         badge.textContent = 'AI กะว่าราคาใกล้เคียงไทย';
         diffText.className = 'text-xs font-bold text-amber-600 num-font';
         diffText.textContent = `ต่างกัน ~฿${Math.abs(diff).toLocaleString()}`;
       } else {
-        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800';
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800';
         badge.textContent = 'AI กะว่าไทยถูกกว่า';
         diffText.className = 'text-xs font-bold text-rose-600 num-font';
         diffText.textContent = `แพงกว่าไทย ~฿${Math.abs(diff).toLocaleString()}`;
@@ -874,6 +918,7 @@
     function loadDemoData() {
       hideError();
       activeHighlightBox = null;
+      activeHighlightLabel = '';
       sourceImageObj = null;
       document.getElementById('previewSection').classList.add('hidden');
       currentAnalysis = {
