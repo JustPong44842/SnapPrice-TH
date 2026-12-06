@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SnapPrice TH — ถ่ายป้ายราคา เทียบราคาไทย</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+    }
+    /* Custom Toggle Switch */
+    .toggle-checkbox:checked {
+      right: 0;
+      border-color: #10b981;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #10b981;
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-24">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 py-3.5 shadow-md flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-bold text-lg shadow-inner">
+        ฿
+      </div>
+      <div>
+        <h1 class="font-bold text-base leading-tight tracking-wide">SnapPrice TH</h1>
+        <p class="text-[11px] text-slate-400" id="headerRateInfo">กำลังโหลดเรตค่าเงิน...</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="openHistoryModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 relative" title="ประวัติการสแกน">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </button>
+      <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 relative" title="ตั้งค่า">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span id="apiKeyDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
+
+    <!-- API Key Alert Banner (Shown if missing) -->
+    <div id="noKeyBanner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-3">
+      <span class="text-amber-500 text-lg mt-0.5">⚠️</span>
+      <div class="flex-1 text-xs text-amber-900">
+        <p class="font-semibold">ยังไม่ได้ใส่ Gemini API Key</p>
+        <p class="text-amber-700 mt-0.5">กดปุ่มตั้งค่ามุมขวาบนเพื่อใส่คีย์ฟรีจาก Google AI Studio หรือกด "ลองใช้ข้อมูลตัวอย่าง" ด้านล่างก่อนได้ครับ</p>
+      </div>
+    </div>
+
+    <!-- Action Buttons Card -->
+    <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)" />
+      <input type="file" id="galleryInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+
+      <button onclick="document.getElementById('cameraInput').click()" class="w-full py-4 px-5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] transition text-white rounded-2xl font-semibold text-base shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        เปิดกล้องถ่ายป้ายราคา
+      </button>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="document.getElementById('galleryInput').click()" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] transition text-slate-700 rounded-xl font-medium text-xs flex items-center justify-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          เลือกรูปจากอัลบั้ม
+        </button>
+        <button onclick="loadDemoData()" class="py-2.5 px-3 bg-indigo-50 hover:bg-indigo-100 active:scale-[0.99] transition text-indigo-700 rounded-xl font-medium text-xs flex items-center justify-center gap-1.5">
+          <span>✨</span> ลองใช้ข้อมูลตัวอย่าง
+        </button>
+      </div>
+    </section>
+
+    <!-- Quick Modifiers (FX Fee & Tax Refund) -->
+    <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 grid grid-cols-2 gap-3">
+      <label class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl cursor-pointer">
+        <div>
+          <span class="block text-xs font-semibold text-slate-700">ค่ารูดบัตร (FX)</span>
+          <span class="text-[11px] text-slate-400" id="fxLabel">+2.5%</span>
+        </div>
+        <input type="checkbox" id="toggleFx" class="w-4 h-4 accent-emerald-600 rounded" onchange="recalculateCurrent()" />
+      </label>
+
+      <label class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl cursor-pointer">
+        <div>
+          <span class="block text-xs font-semibold text-slate-700">Tax Refund</span>
+          <span class="text-[11px] text-slate-400" id="taxLabel">-8%</span>
+        </div>
+        <input type="checkbox" id="toggleTax" class="w-4 h-4 accent-emerald-600 rounded" onchange="recalculateCurrent()" />
+      </label>
+    </section>
+
+    <!-- Image Preview & Loading State -->
+    <section id="previewSection" class="hidden bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+      <div class="relative rounded-2xl overflow-hidden bg-slate-900 max-h-56 flex items-center justify-center">
+        <img id="previewImg" src="" alt="Preview" class="object-contain max-h-56 w-full" />
+        <div id="loadingOverlay" class="hidden absolute inset-0 bg-slate-900/75 backdrop-blur-sm flex flex-col items-center justify-center text-white p-4 text-center">
+          <div class="w-9 h-9 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin mb-2.5"></div>
+          <p class="text-sm font-medium">กำลังอ่านป้ายราคา & เทียบราคาไทย...</p>
+          <p class="text-[11px] text-slate-300 mt-1" id="loadingSubtext">ย่อขนาดรูปแล้ว ส่งวิเคราะห์ด้วย AI</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error Message Box -->
+    <div id="errorBox" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 text-xs space-y-1">
+      <p class="font-bold text-sm">เกิดข้อผิดพลาด</p>
+      <p id="errorText"></p>
+    </div>
+
+    <!-- Analysis Result Card -->
+    <section id="resultSection" class="hidden bg-white rounded-3xl p-5 shadow-md border border-slate-100 space-y-4">
+      <!-- Badge & Product Name -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span id="verdictBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+            คุ้มค่าน่าซื้อ
+          </span>
+          <span id="currencyBadge" class="text-xs font-mono font-semibold text-slate-400">JPY</span>
+        </div>
+        <h2 id="resProductName" class="text-lg font-bold text-slate-900 leading-snug">-</h2>
+        <p id="resPriceNote" class="text-xs text-slate-500">-</p>
+      </div>
+
+      <!-- Price Conversion Box -->
+      <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-3">
+        <div class="flex items-baseline justify-between border-b border-slate-800 pb-2.5">
+          <span class="text-xs text-slate-400">ราคาป้ายต่างประเทศ</span>
+          <span id="resForeignPrice" class="text-base font-semibold font-mono">-</span>
+        </div>
+
+        <div class="flex items-baseline justify-between">
+          <div>
+            <span class="text-xs text-emerald-400 font-medium block">ราคาสุทธิ (เงินบาท)</span>
+            <span id="resRateUsed" class="text-[10px] text-slate-400">เรต 1 JPY = 0.23 THB</span>
+          </div>
+          <span id="resThbFinal" class="text-2xl font-bold text-emerald-400 font-mono">฿0</span>
+        </div>
+      </div>
+
+      <!-- Thailand Price Comparison -->
+      <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-500">ราคาขายทั่วไปในไทย (ประมาณ)</span>
+          <span id="resThaiPrice" class="text-sm font-bold text-slate-800 font-mono">฿0</span>
+        </div>
+        <div class="flex items-center justify-between pt-1 border-t border-slate-200/60">
+          <span class="text-xs font-medium text-slate-600">ส่วนต่างราคา</span>
+          <span id="resDiffText" class="text-xs font-bold text-emerald-600">-</span>
+        </div>
+        <p id="resThaiNote" class="text-[11px] text-slate-400 leading-relaxed">-</p>
+      </div>
+
+      <!-- Quick Search Buttons -->
+      <div class="space-y-2 pt-1">
+        <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">เช็กราคาจริงในไทยทันที</p>
+        <div class="grid grid-cols-3 gap-2">
+          <a id="linkShopee" href="#" target="_blank" rel="noopener" class="py-2.5 px-2 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/60 rounded-xl text-xs font-semibold text-center transition">
+            Shopee
+          </a>
+          <a id="linkLazada" href="#" target="_blank" rel="noopener" class="py-2.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/60 rounded-xl text-xs font-semibold text-center transition">
+            Lazada
+          </a>
+          <a id="linkGoogle" href="#" target="_blank" rel="noopener" class="py-2.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold text-center transition">
+            Google
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-base text-slate-900">ตั้งค่าการใช้งาน</h3>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Gemini API Key (เก็บในเครื่องนี้เท่านั้น)</label>
+          <input type="password" id="inputApiKey" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500 font-mono" />
+          <p class="text-[11px] text-slate-400 mt-1">สร้างฟรีได้ที่ <a href="https://aistudio.google.com/api-keys" target="_blank" class="text-emerald-600 underline">Google AI Studio</a></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">ค่ารูดบัตร FX (%)</label>
+            <input type="number" step="0.1" id="inputFxPercent" value="2.5" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tax Refund (%)</label>
+            <input type="number" step="0.1" id="inputTaxPercent" value="8" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100">
+          <label class="block font-semibold text-slate-700 mb-1">กำหนดเรตแลกเปลี่ยนเอง (Manual Override)</label>
+          <p class="text-[11px] text-slate-400 mb-2">เว้นว่างไว้หากต้องการใช้เรตอัตโนมัติ หรือกรอกเรตเงินบาทต่อ 1 หน่วยต่างประเทศ (เช่น 0.225 สำหรับ JPY)</p>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="inputManualCurrency" class="px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="AUTO">ใช้เรตอัตโนมัติ (Online)</option>
+              <option value="JPY">JPY (เยนญี่ปุ่น)</option>
+              <option value="CNY">CNY (หยวนจีน)</option>
+              <option value="KRW">KRW (วอนเกาหลี)</option>
+              <option value="TWD">TWD (ดอลลาร์ไต้หวัน)</option>
+              <option value="EUR">EUR (ยูโร)</option>
+              <option value="USD">USD (ดอลลาร์สหรัฐ)</option>
+              <option value="SGD">SGD (ดอลลาร์สิงคโปร์)</option>
+              <option value="HKD">HKD (ดอลลาร์ฮ่องกง)</option>
+            </select>
+            <input type="number" step="0.0001" id="inputManualRate" placeholder="เช่น 0.225" class="px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="saveSettings()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition">
+          บันทึกการตั้งค่า
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-base text-slate-900">ประวัติการสแกน (10 รายการล่าสุด)</h3>
+        <button onclick="closeHistoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+      </div>
+      <div id="historyList" class="overflow-y-auto space-y-2.5 flex-1 text-xs">
+        <p class="text-slate-400 text-center py-6">ยังไม่มีประวัติการสแกน</p>
+      </div>
+      <button onclick="clearHistory()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium rounded-xl text-xs">
+        ล้างประวัติทั้งหมด
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // --- State & Default Config ---
+    const DEFAULT_RATES_TO_THB = {
+      JPY: 0.225,
+      CNY: 4.75,
+      KRW: 0.025,
+      TWD: 1.06,
+      EUR: 36.8,
+      USD: 34.2,
+      SGD: 25.4,
+      HKD: 4.4,
+      GBP: 43.5,
+      VND: 0.00135,
+      MYR: 7.7
+    };
+
+    let liveRatesToThb = { ...DEFAULT_RATES_TO_THB };
+    let currentAnalysis = null;
+
+    // --- Initialization ---
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSettingsToUI();
+      checkApiKeyStatus();
+      fetchExchangeRates();
+    });
+
+    function getSettings() {
+      return {
+        apiKey: localStorage.getItem('snapprice_api_key') || '',
+        fxPercent: parseFloat(localStorage.getItem('snapprice_fx') ?? '2.5'),
+        taxPercent: parseFloat(localStorage.getItem('snapprice_tax') ?? '8'),
+        manualCurrency: localStorage.getItem('snapprice_manual_curr') || 'AUTO',
+        manualRate: parseFloat(localStorage.getItem('snapprice_manual_rate') || '0')
+      };
+    }
+
+    function loadSettingsToUI() {
+      const s = getSettings();
+      document.getElementById('inputApiKey').value = s.apiKey;
+      document.getElementById('inputFxPercent').value = s.fxPercent;
+      document.getElementById('inputTaxPercent').value = s.taxPercent;
+      document.getElementById('inputManualCurrency').value = s.manualCurrency;
+      document.getElementById('inputManualRate').value = s.manualRate > 0 ? s.manualRate : '';
+
+      document.getElementById('fxLabel').textContent = `+${s.fxPercent}%`;
+      document.getElementById('taxLabel').textContent = `-${s.taxPercent}%`;
+    }
+
+    function checkApiKeyStatus() {
+      const { apiKey } = getSettings();
+      const banner = document.getElementById('noKeyBanner');
+      const dot = document.getElementById('apiKeyDot');
+      if (!apiKey) {
+        banner.classList.remove('hidden');
+        dot.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+        dot.classList.add('hidden');
+      }
+    }
+
+    async function fetchExchangeRates() {
+      const infoEl = document.getElementById('headerRateInfo');
+      try {
+        // Frankfurter API (Free, no key required, base THB)
+        const res = await fetch('https://api.frankfurter.app/latest?from=THB');
+        if (!res.ok) throw new Error('Rate fetch failed');
+        const data = await res.json();
+        // Convert from THB->XXX to XXX->THB
+        for (const [curr, rateFromThb] of Object.entries(data.rates)) {
+          if (rateFromThb > 0) {
+            liveRatesToThb[curr] = 1 / rateFromThb;
+          }
+        }
+        infoEl.textContent = `เรตออนไลน์อัปเดตแล้ว (${data.date})`;
+      } catch (e) {
+        infoEl.textContent = 'ใช้เรตค่าเงินสำรองออฟไลน์';
+      }
+    }
+
+    // --- Modals ---
+    function openSettingsModal() {
+      loadSettingsToUI();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+    function saveSettings() {
+      const apiKey = document.getElementById('inputApiKey').value.trim();
+      const fxPercent = parseFloat(document.getElementById('inputFxPercent').value) || 0;
+      const taxPercent = parseFloat(document.getElementById('inputTaxPercent').value) || 0;
+      const manualCurrency = document.getElementById('inputManualCurrency').value;
+      const manualRate = parseFloat(document.getElementById('inputManualRate').value) || 0;
+
+      localStorage.setItem('snapprice_api_key', apiKey);
+      localStorage.setItem('snapprice_fx', fxPercent);
+      localStorage.setItem('snapprice_tax', taxPercent);
+      localStorage.setItem('snapprice_manual_curr', manualCurrency);
+      localStorage.setItem('snapprice_manual_rate', manualRate);
+
+      loadSettingsToUI();
+      checkApiKeyStatus();
+      closeSettingsModal();
+      if (currentAnalysis) recalculateCurrent();
+    }
+
+    // --- Image Compression ---
+    function compressImage(file, maxWidth = 1024, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const base64 = dataUrl.split(',')[1];
+            resolve({ dataUrl, base64 });
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // --- Handle Upload & Call Gemini ---
+    async function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const { apiKey } = getSettings();
+      if (!apiKey) {
+        openSettingsModal();
+        showError('กรุณาใส่ Gemini API Key ก่อนถ่ายรูปวิเคราะห์ครับ');
+        return;
+      }
+
+      hideError();
+      document.getElementById('resultSection').classList.add('hidden');
+      document.getElementById('previewSection').classList.remove('hidden');
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+
+      try {
+        const { dataUrl, base64 } = await compressImage(file, 1024, 0.8);
+        document.getElementById('previewImg').src = dataUrl;
+
+        const result = await analyzeWithGemini(apiKey, base64);
+        currentAnalysis = result;
+        renderResult(result);
+        saveToHistory(result);
+      } catch (err) {
+        console.error(err);
+        showError(err.message || 'ไม่สามารถวิเคราะห์รูปภาพได้ กรุณาลองใหม่อีกครั้ง');
+      } finally {
+        document.getElementById('loadingOverlay').classList.add('hidden');
+        event.target.value = ''; // reset input
+      }
+    }
+
+    async function analyzeWithGemini(apiKey, base64Image) {
+      const systemPrompt = `คุณคือผู้ช่วยช้อปปิ้งต่างประเทศ วิเคราะห์รูปสินค้าและป้ายราคา แล้วตอบกลับเป็น JSON เท่านั้น (ห้ามมี Markdown หรือข้อความอื่นปน)
+โครงสร้าง JSON:
+{
+  "product_name": "ชื่อสินค้า แบรนด์ รุ่น ขนาด (ภาษาอังกฤษหรือไทยให้ค้นหาง่าย)",
+  "search_keyword": "คำค้นหาสั้นๆ แม่นยำสำหรับ Shopee/Lazada",
+  "foreign_price": 0,
+  "currency_code": "รหัสสกุลเงิน 3 ตัวอักษร เช่น JPY, CNY, KRW, EUR, USD, TWD",
+  "price_note": "หมายเหตุป้ายราคา เช่น ราคารวมภาษีแล้ว (ก่อนภาษี 1,000 เยน)",
+  "estimated_thb_price_in_thailand": 0,
+  "thai_price_source_note": "ประเมินราคาขายปลีกทั่วไปในไทยโดยประมาณ"
+}`;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const basePayload = {
+        contents: [{
+          parts: [
+            { text: systemPrompt },
+            { inline_data: { mime_type: "image/jpeg", data: base64Image } }
+          ]
+        }],
+        generationConfig: {
+          temperature: 0.2,
+          responseMimeType: "application/json"
+        }
+      };
+
+      // ลองเรียกแบบปกติ (เสถียรที่สุดบน Free Tier ไม่ติด Limit ของ Search Grounding)
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(basePayload)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        const msg = data?.error?.message || `API Error (${response.status})`;
+        if (response.status === 429) {
+          throw new Error('ใช้งานเกินโควตาชั่วคราว (Rate Limit) กรุณารอสักครู่แล้วลองใหม่ครับ');
+        }
+        throw new Error(msg);
+      }
+
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error('AI ไม่สามารถอ่านข้อมูลจากรูปนี้ได้ ลองถ่ายให้เห็นป้ายราคาชัดขึ้นครับ');
+
+      const cleanedJson = rawText.replace(/```json|```/g, '').trim();
+      return JSON.parse(cleanedJson);
+    }
+
+    // --- Render & Calculate ---
+    function getRateForCurrency(currencyCode) {
+      const code = (currencyCode || 'JPY').toUpperCase();
+      const s = getSettings();
+      if (s.manualCurrency === code && s.manualRate > 0) {
+        return { rate: s.manualRate, isManual: true };
+      }
+      const rate = liveRatesToThb[code] || DEFAULT_RATES_TO_THB[code] || 1;
+      return { rate, isManual: false };
+    }
+
+    function recalculateCurrent() {
+      if (currentAnalysis) renderResult(currentAnalysis);
+    }
+
+    function renderResult(item) {
+      const s = getSettings();
+      const useFx = document.getElementById('toggleFx').checked;
+      const useTax = document.getElementById('toggleTax').checked;
+
+      const curr = (item.currency_code || 'JPY').toUpperCase();
+      const { rate, isManual } = getRateForCurrency(curr);
+
+      let foreignPrice = Number(item.foreign_price) || 0;
+      let adjustedForeign = foreignPrice;
+
+      if (useTax) {
+        adjustedForeign = adjustedForeign * (1 - s.taxPercent / 100);
+      }
+      let thbPrice = adjustedForeign * rate;
+      if (useFx) {
+        thbPrice = thbPrice * (1 + s.fxPercent / 100);
+      }
+
+      const thbRounded = Math.round(thbPrice);
+      const thaiMarketPrice = Math.round(Number(item.estimated_thb_price_in_thailand) || 0);
+      const diff = thaiMarketPrice - thbRounded;
+
+      // Update UI
+      document.getElementById('resProductName').textContent = item.product_name || 'ไม่ทราบชื่อสินค้า';
+      document.getElementById('resPriceNote').textContent = item.price_note || '';
+      document.getElementById('currencyBadge').textContent = curr;
+      document.getElementById('resForeignPrice').textContent = `${foreignPrice.toLocaleString()} ${curr}`;
+      document.getElementById('resRateUsed').textContent = `เรต 1 ${curr} = ${rate.toFixed(4)} THB ${isManual ? '(เรตกำหนดเอง)' : ''}`;
+      document.getElementById('resThbFinal').textContent = `฿${thbRounded.toLocaleString()}`;
+
+      document.getElementById('resThaiPrice').textContent = thaiMarketPrice > 0 ? `฿${thaiMarketPrice.toLocaleString()}` : 'ไม่พบข้อมูล';
+      document.getElementById('resThaiNote').textContent = item.thai_price_source_note || 'กดปุ่มด้านล่างเพื่อเช็กราคาจริงบนร้านค้าออนไลน์ในไทย';
+
+      const badge = document.getElementById('verdictBadge');
+      const diffText = document.getElementById('resDiffText');
+
+      if (thaiMarketPrice <= 0) {
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700';
+        badge.textContent = 'เช็กราคาเทียบด้านล่าง';
+        diffText.className = 'text-xs font-bold text-slate-500';
+        diffText.textContent = '-';
+      } else if (diff > 50) {
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+        badge.textContent = 'คุ้มค่าน่าซื้อ';
+        diffText.className = 'text-xs font-bold text-emerald-600';
+        diffText.textContent = `ถูกกว่าไทย ~฿${diff.toLocaleString()}`;
+      } else if (diff >= -50) {
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+        badge.textContent = 'ราคาใกล้เคียงไทย';
+        diffText.className = 'text-xs font-bold text-amber-600';
+        diffText.textContent = `ต่างกัน ~฿${Math.abs(diff).toLocaleString()}`;
+      } else {
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800';
+        badge.textContent = 'ซื้อที่ไทยถูกกว่า';
+        diffText.className = 'text-xs font-bold text-rose-600';
+        diffText.textContent = `แพงกว่าไทย ~฿${Math.abs(diff).toLocaleString()}`;
+      }
+
+      // Quick Search Links
+      const kw = encodeURIComponent(item.search_keyword || item.product_name || '');
+      document.getElementById('linkShopee').href = `https://shopee.co.th/search?keyword=${kw}`;
+      document.getElementById('linkLazada').href = `https://www.lazada.co.th/catalog/?q=${kw}`;
+      document.getElementById('linkGoogle').href = `https://www.google.com/search?tbm=shop&q=${kw}+ราคา`;
+
+      document.getElementById('resultSection').classList.remove('hidden');
+    }
+
+    // --- Demo Data ---
+    function loadDemoData() {
+      hideError();
+      document.getElementById('previewSection').classList.add('hidden');
+      currentAnalysis = {
+        product_name: "On Cloudtilt Men's Running Shoes (Black/Ivory)",
+        search_keyword: "On Cloudtilt",
+        foreign_price: 22000,
+        currency_code: "JPY",
+        price_note: "ราคารวมภาษี 10% แล้ว (ป้าย Tax-free 20,000 เยน)",
+        estimated_thb_price_in_thailand: 6200,
+        thai_price_source_note: "ราคาป้ายช้อปไทยโดยประมาณ 6,200 - 6,500 บาท"
+      };
+      renderResult(currentAnalysis);
+    }
+
+    // --- Local History ---
+    function saveToHistory(item) {
+      let history = JSON.parse(localStorage.getItem('snapprice_history') || '[]');
+      history.unshift({
+        ...item,
+        timestamp: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+      });
+      history = history.slice(0, 10);
+      localStorage.setItem('snapprice_history', JSON.stringify(history));
+    }
+
+    function openHistoryModal() {
+      const history = JSON.parse(localStorage.getItem('snapprice_history') || '[]');
+      const listEl = document.getElementById('historyList');
+      if (history.length === 0) {
+        listEl.innerHTML = '<p class="text-slate-400 text-center py-6">ยังไม่มีประวัติการสแกน</p>';
+      } else {
+        listEl.innerHTML = history.map((h, idx) => `
+          <div onclick="loadFromHistory(${idx})" class="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/60 cursor-pointer flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-800 truncate">${h.product_name}</p>
+              <p class="text-[11px] text-slate-400">${h.foreign_price.toLocaleString()} ${h.currency_code} • ${h.timestamp}</p>
+            </div>
+            <span class="text-emerald-600 font-semibold text-xs shrink-0">ดูผล ›</span>
+          </div>
+        `).join('');
+      }
+      document.getElementById('historyModal').classList.remove('hidden');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyModal').classList.add('hidden');
+    }
+
+    function loadFromHistory(index) {
+      const history = JSON.parse(localStorage.getItem('snapprice_history') || '[]');
+      if (history[index]) {
+        currentAnalysis = history[index];
+        renderResult(currentAnalysis);
+        closeHistoryModal();
+      }
+    }
+
+    function clearHistory() {
+      localStorage.removeItem('snapprice_history');
+      openHistoryModal();
+    }
+
+    // --- Error Helpers ---
+    function showError(msg) {
+      document.getElementById('errorText').textContent = msg;
+      document.getElementById('errorBox').classList.remove('hidden');
+    }
+    function hideError() {
+      document.getElementById('errorBox').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
