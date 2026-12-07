@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SnapPrice TH" />
+  <link rel="manifest" href="./manifest.json" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" href="./icon-192.png" />
   <title>SnapPrice TH — ผู้ช่วยช้อปปิ้ง แปลป้าย &amp; สนทนา 2 ภาษา</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -41,7 +44,7 @@
   <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md text-white px-4 py-3.5 border-b border-white/10">
     <div class="max-w-md mx-auto flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg shadow-emerald-500/20">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600 flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg shadow-emerald-500/25">
           ฿
         </div>
         <div>
@@ -97,12 +100,25 @@
         <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event, 'price')" />
         <input type="file" id="galleryInput" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'price')" />
 
+        <!-- Scan Hint Chips (Auto / Price Tag / Menu) -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100/90 p-1 rounded-2xl">
+          <button type="button" data-hint="auto" onclick="selectScanHint('auto')" class="scan-hint-btn py-1.5 px-2 rounded-xl text-xs font-semibold transition">
+            ✨ ออโต้
+          </button>
+          <button type="button" data-hint="price" onclick="selectScanHint('price')" class="scan-hint-btn py-1.5 px-2 rounded-xl text-xs font-semibold transition">
+            🏷️ ป้ายราคา
+          </button>
+          <button type="button" data-hint="menu" onclick="selectScanHint('menu')" class="scan-hint-btn py-1.5 px-2 rounded-xl text-xs font-semibold transition">
+            🍜 เมนูอาหาร
+          </button>
+        </div>
+
         <button onclick="document.getElementById('cameraInput').click()" class="w-full py-4 px-5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] transition-all text-white rounded-2xl font-semibold text-[15px] shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2.5">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
-          ถ่ายป้ายราคา / เมนูอาหาร
+          <span id="primaryScanBtnLabel">ถ่ายป้ายราคา / เมนูอาหาร</span>
         </button>
 
         <div class="grid grid-cols-2 gap-2">
@@ -509,6 +525,25 @@
             <input type="number" step="0.0001" id="inputManualRate" placeholder="เช่น 0.225" class="px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500 num-font" />
           </div>
         </div>
+
+        <!-- App Icon Generator Helper for GitHub Pages PWA -->
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-slate-700">โลโก้แอปสำหรับหน้าจอหลัก (PWA)</span>
+            <span class="text-[10px] text-slate-400">ใช้คู่กับ manifest.json</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            กดดาวน์โหลดไฟล์ PNG แล้วอัปโหลดขึ้นโฟลเดอร์เดียวกับ <code class="text-slate-700">index.html</code> และ <code class="text-slate-700">manifest.json</code> บน GitHub เพื่อให้ไอคอนแอปขึ้นสวยบนมือถือครับ
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="downloadAppIconPng(192)" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] transition">
+              โหลด icon-192.png
+            </button>
+            <button type="button" onclick="downloadAppIconPng(512)" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] transition">
+              โหลด icon-512.png
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="flex gap-2 pt-2">
@@ -560,6 +595,7 @@
 
     let liveRatesToThb = { ...DEFAULT_RATES_TO_THB };
     let currentTab = 'price';
+    let selectedScanHint = 'auto';
     let currentAnalysis = null;
     let sourceImageObj = null;
     let signImageDataUrl = '';
@@ -573,8 +609,80 @@
       checkApiKeyStatus();
       fetchExchangeRates();
       switchTab('price');
+      selectScanHint('auto');
       selectTargetLang(selectedTargetLang);
+      applyDynamicAppleIcon();
     });
+
+    function createAppIconDataUrl(size = 512) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+
+      const pad = Math.round(size * 0.04);
+      const r = Math.round(size * 0.22);
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, r);
+      ctx.fill();
+
+      const grad = ctx.createLinearGradient(pad, pad, size - pad, size - pad);
+      grad.addColorStop(0, '#34d399');
+      grad.addColorStop(0.55, '#14b8a6');
+      grad.addColorStop(1, '#0891b2');
+
+      const badgePad = Math.round(size * 0.14);
+      const badgeR = Math.round(size * 0.19);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(badgePad, badgePad, size - badgePad * 2, size - badgePad * 2, badgeR);
+      ctx.fill();
+
+      ctx.fillStyle = '#042f2e';
+      ctx.font = `700 ${Math.round(size * 0.44)}px 'Plus Jakarta Sans', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('฿', size / 2, size * 0.53);
+
+      return c.toDataURL('image/png');
+    }
+
+    function applyDynamicAppleIcon() {
+      const link = document.getElementById('appleTouchIconLink');
+      if (link) {
+        link.href = createAppIconDataUrl(192);
+      }
+    }
+
+    function downloadAppIconPng(size = 512) {
+      const dataUrl = createAppIconDataUrl(size);
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `icon-${size}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function selectScanHint(hint) {
+      selectedScanHint = hint;
+      document.querySelectorAll('.scan-hint-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-hint') === hint;
+        btn.className = isActive
+          ? 'scan-hint-btn py-1.5 px-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-2xs transition'
+          : 'scan-hint-btn py-1.5 px-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      });
+
+      const labelEl = document.getElementById('primaryScanBtnLabel');
+      if (hint === 'price') {
+        labelEl.textContent = 'ถ่ายป้ายราคาสินค้า';
+      } else if (hint === 'menu') {
+        labelEl.textContent = 'ถ่ายเมนูอาหาร (แยกเมนู & ไฮไลท์)';
+      } else {
+        labelEl.textContent = 'ถ่ายป้ายราคา / เมนูอาหาร';
+      }
+    }
 
     function switchTab(tabName) {
       currentTab = tabName;
@@ -907,7 +1015,7 @@
         sourceImageObj = loadedImg;
         drawCanvasWithHighlight(null, '');
 
-        const result = await analyzeWithGemini(apiKey, base64);
+        const result = await analyzeWithGemini(apiKey, base64, selectedScanHint);
         currentAnalysis = result;
         renderResult(result);
         saveToHistory(result);
@@ -1007,9 +1115,15 @@
       return JSON.parse(cleanedJson);
     }
 
-    async function analyzeWithGemini(apiKey, base64Image) {
+    async function analyzeWithGemini(apiKey, base64Image, hint = 'auto') {
+      const hintInstruction = hint === 'menu'
+        ? 'คำแนะนำเพิ่มเติมจากผู้ใช้: ผู้ใช้ระบุว่ารูปนี้เน้น "เมนูอาหารในร้านอาหาร" ให้เน้นตั้ง is_restaurant_menu เป็น true และจัด menu_items + box_2d ให้ครบถ้วนชัดเจน\n'
+        : hint === 'price'
+          ? 'คำแนะนำเพิ่มเติมจากผู้ใช้: ผู้ใช้ระบุว่ารูปนี้เน้น "ป้ายราคาสินค้า" ให้โฟกัสราคาหลัก เทียบราคาไทย และสรุปป้ายราคาให้ชัดเจน\n'
+          : '';
+
       const systemPrompt = `คุณคือผู้ช่วยช้อปปิ้งและอ่านเมนูต่างประเทศ วิเคราะห์รูปป้ายราคาหรือเมนูอาหาร แล้วตอบกลับเป็น JSON เท่านั้น (ห้ามมี Markdown หรือข้อความอื่นปน)
-กติกาสำคัญ:
+${hintInstruction}กติกาสำคัญ:
 1. ถ้าเป็น "เมนูอาหารในร้านอาหาร" ให้ตั้ง is_restaurant_menu เป็น true และจัดรายการอาหารใน menu_items (ไม่เกิน 14 รายการ) ให้ชัดเจนว่าอันไหนเป็นจานหลัก อันไหนเป็นราคาบวกเพิ่ม (+ราคา) เมื่อสั่งคู่กับราเมน หรืออันไหนเป็นของกินแยก/เพิ่มเส้น
 2. ในแต่ละรายการของ menu_items ให้ระบุ role_tag ให้ชัดเจน เช่น "จานหลัก", "บวกเพิ่มกับราเมน", "เพิ่มเส้น/ขนาด", "จานแยก" และตั้ง is_addon เป็น true หากเป็นราคาที่ต้องบวกเพิ่มจากเมนูหลัก (เช่น +220 円, +380 円, +300 円)
 3. ใส่ชื่อภาษาเดิม (original_name) ควบคู่กับชื่อแปลไทย (name_th) และระบุพิกัดกรอบสี่เหลี่ยมโดยประมาณของรายการนั้นบนภาพใน box_2d เป็น [ymin, xmin, ymax, xmax] ในสเกล 0-1000
@@ -1119,9 +1233,6 @@
       });
     }
 
-    // =========================================================
-    // TAB 3: BILINGUAL CONVERSATION LOGIC
-    // =========================================================
     function selectTargetLang(lang) {
       selectedTargetLang = lang;
       localStorage.setItem('snapprice_talk_lang', lang);
@@ -1214,9 +1325,6 @@
       window.speechSynthesis.speak(utter);
     }
 
-    // =========================================================
-    // TAB 1: PRICE & MENU CALCULATION & RENDERING
-    // =========================================================
     function getRateForCurrency(currencyCode) {
       const code = (currencyCode || 'JPY').toUpperCase();
       const s = getSettings();
